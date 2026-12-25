@@ -5,89 +5,181 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="AgentFigureGallery is a visual reference gallery and human preference loop for scientific plotting agents."
+      content="AgentFigureGallery is a self-evolving visual taste memory and scientific plotting reference gallery for Claude Code, Codex, Cursor, Antigravity, and other coding agents."
     />
-    <title>AgentFigureGallery</title>
+    <title>AgentFigureGallery — Self-Evolving Visual Taste Memory</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="site-header" aria-label="Primary navigation">
       <a class="brand" href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">
-        AgentFigureGallery
+        <span class="brand-badge">AFG</span>
+        <span>AgentFigureGallery</span>
+        <span class="ver-pill">v0.2.0</span>
       </a>
       <nav class="nav-links">
+        <a href="#evolution">Self-Evolution</a>
+        <a href="#install">Quick Install</a>
         <a href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://huggingface.co/datasets/dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">Dataset</a>
-        <a href="https://www.awesomeskills.dev/en/skill/dsadd4-agentfiguregallery" target="_blank" rel="noreferrer">
-          Awesome Skills
-        </a>
+        <a href="https://github.com/Dsadd4/AgentFigureGallery/blob/main/README.zh-CN.md" target="_blank" rel="noreferrer">简体中文</a>
+        <a href="https://huggingface.co/datasets/dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">16k Dataset</a>
       </nav>
     </header>
 
     <main>
       <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">Visual taste memory for plotting agents</p>
-          <h1><span>AgentFigure</span><span class="title-tail">Gallery</span></h1>
+        <div class="hero-inner">
+          <p class="eyebrow">Self-Evolving Visual Taste Memory for Plotting Agents</p>
+          <h1>Your scientific plotting agent gets sharper with every figure you make.</h1>
           <p class="hero-text">
-            Search real scientific figure references, choose the examples you prefer, and export a bundle that guides Codex or Claude Code before it writes plotting code.
+            Built on <strong>16,341 visual figure references</strong> primarily from <em>Nature</em> and sister journals, AgentFigureGallery learns from every like, rejection, and post-plot verdict to continuously evolve your personal <code>LIVING_STYLE_GUIDE.md</code>.
           </p>
-          <div class="hero-actions" aria-label="Primary actions">
-            <a class="button primary" href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">View on GitHub</a>
-            <a class="button secondary" href="https://huggingface.co/datasets/dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">Open dataset</a>
+          <div class="hero-actions">
+            <a class="button primary" href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">Star on GitHub</a>
+            <a class="button secondary" href="#install">Install in 1 Command</a>
+            <a class="button ghost" href="https://github.com/Dsadd4/AgentFigureGallery/blob/main/examples/self_evolution_showcase/README.md" target="_blank" rel="noreferrer">Reproduce Gen 3 Sample</a>
           </div>
+        </div>
+
+        <div class="stage-showcase">
+          <div class="stage-bar">
+            <div class="stage-tabs" role="tablist">
+              <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-view="hero">Gen 0 &rarr; Gen 3 Evolution</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="plate">Full-Res Gen 3 Nature Plate</button>
+            </div>
+            <span class="stage-caption">100% synthetic reproducible benchmark &middot; click figure to inspect</span>
+          </div>
+          <figure class="hero-media">
+            <img
+              id="stageImage"
+              src="assets/showcase_evolution_hero.png"
+              alt="Evolution from Gen 0 prompt-only plot to Gen 1 reference-guided plot to Gen 3 self-evolved multi-panel Nature-caliber figure"
+            />
+          </figure>
         </div>
       </section>
 
       <section class="metrics" aria-label="Project scale">
         <div>
-          <strong>16k+</strong>
-          <span>public references</span>
+          <strong>16,341</strong>
+          <span>public visual references</span>
         </div>
         <div>
-          <strong>10</strong>
-          <span>plot types</span>
+          <strong>4-Layer</strong>
+          <span>self-evolving taste loop</span>
         </div>
         <div>
-          <strong>3 min</strong>
-          <span>first local run</span>
+          <strong>7 Agents</strong>
+          <span>Claude, Codex, Cursor, Antigravity&hellip;</span>
         </div>
         <div>
-          <strong>1 loop</strong>
-          <span>query, select, bundle</span>
+          <strong>Git-Safe</strong>
+          <span>~/.agentfiguregallery/ memory</span>
         </div>
       </section>
 
-      <section class="showcase">
-        <div class="section-copy">
-          <p class="eyebrow">Workflow</p>
-          <h2>Pick references before plotting</h2>
+      <section id="evolution" class="loop-section">
+        <div class="section-head">
+          <p class="eyebrow">Continuous Self-Evolution</p>
+          <h2>How your agent learns your exact publication taste</h2>
           <p>
-            The local gallery puts human preference before code generation: query candidates, mark preferred examples, then pass a compact reference bundle to the agent.
+            Preferences are no longer static single-ID bookmarks. Every interaction updates an online taste profile outside Git so unseen candidates re-rank automatically and your agent never repeats rejected styles.
+          </p>
+        </div>
+        <div class="loop-grid">
+          <article class="loop-card">
+            <span class="step-num">01</span>
+            <h3>Facet + Visual Filtering</h3>
+            <p>Separates chart grammar, modality, task, and layout while stripping low-quality and cross-category noise automatically.</p>
+          </article>
+          <article class="loop-card">
+            <span class="step-num">02</span>
+            <h3>Online Taste Generalization</h3>
+            <p>Likes, rejects, and one-click reason tags update source, facet, and visual-signature centroids to re-rank all 16k+ unseen candidates.</p>
+          </article>
+          <article class="loop-card">
+            <span class="step-num">03</span>
+            <h3>Living Style Guide (Gen N)</h3>
+            <p>Auto-distills preferences into <code>~/.agentfiguregallery/LIVING_STYLE_GUIDE.md</code>, linked directly into every exported bundle.</p>
+          </article>
+          <article class="loop-card">
+            <span class="step-num">04</span>
+            <h3>Post-Plot Feedback Loop</h3>
+            <p><code>feedback --verdict approve</code> builds your personal Gold Anchor Gallery; <code>revise</code> locks anti-patterns permanently (<code>Gen +1</code>).</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="install" class="install-section">
+        <div class="section-head">
+          <p class="eyebrow">Zero-Friction Onboarding</p>
+          <h2>One-command install across 7 coding agents</h2>
+          <p>
+            Pick your agent below. Personal taste memory is stored in <code>~/.agentfiguregallery/</code>, shared across projects and safe across updates.
+          </p>
+        </div>
+
+        <div class="agent-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected="true" class="agent-tab active" data-agent="all">Auto-Detect All</button>
+          <button type="button" role="tab" aria-selected="false" class="agent-tab" data-agent="claude-code">Claude Code</button>
+          <button type="button" role="tab" aria-selected="false" class="agent-tab" data-agent="codex">Codex</button>
+          <button type="button" role="tab" aria-selected="false" class="agent-tab" data-agent="cursor">Cursor</button>
+          <button type="button" role="tab" aria-selected="false" class="agent-tab" data-agent="antigravity">Antigravity</button>
+          <button type="button" role="tab" aria-selected="false" class="agent-tab" data-agent="gemini-cli">Gemini CLI</button>
+          <button type="button" role="tab" aria-selected="false" class="agent-tab" data-agent="opencode">OpenCode</button>
+          <button type="button" role="tab" aria-selected="false" class="agent-tab" data-agent="windsurf">Windsurf</button>
+        </div>
+
+        <div class="code-box">
+          <div class="code-box-head">
+            <span id="cmdLabel">Bootstrap + auto-detect all installed coding agents</span>
+            <button type="button" id="copyBtn" class="copy-btn">Copy</button>
+          </div>
+          <pre><code id="installCmd">curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | bash</code></pre>
+        </div>
+
+        <div class="sub-commands">
+          <div>
+            <strong>First 3-minute local run</strong>
+            <pre><code>~/AgentFigureGallery/.venv/bin/agentfiguregallery first-run --open</code></pre>
+          </div>
+          <div>
+            <strong>Full 16k+ pool (restricted network / China fallback)</strong>
+            <pre><code>agentfiguregallery setup --pack full-public --mirror github-api</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="split-showcase">
+        <div class="section-copy">
+          <p class="eyebrow">Human-in-the-Loop UI</p>
+          <h2>Browse, tag, and watch Gen N evolve live</h2>
+          <p>
+            The local gallery displays an Evolution Bar, one-click reason tags, Taste Match scores on unseen candidates, and a live drawer for your <code>LIVING_STYLE_GUIDE.md</code>.
           </p>
         </div>
         <figure class="media-frame">
-          <img src="assets/agentfiguregallery-demo.gif" alt="AgentFigureGallery local gallery workflow demo" />
+          <img src="assets/agentfiguregallery-demo.gif" alt="AgentFigureGallery browser workflow demo" />
         </figure>
       </section>
 
-      <section class="scale-section">
-        <div class="section-copy">
-          <p class="eyebrow">Coverage</p>
-          <h2>Reference pool scale</h2>
-          <p>
-            The public pack covers common scientific plots used in bioinformatics, benchmarking, spatial analysis, microscopy, and multi-panel paper figures.
-          </p>
-        </div>
+      <section class="split-showcase">
         <figure class="chart-frame">
           <img src="assets/agentfiguregallery-scale-overview.png" alt="AgentFigureGallery candidate counts by plot type" />
         </figure>
+        <div class="section-copy">
+          <p class="eyebrow">Reference Coverage</p>
+          <h2>16,341 candidates across 10 scientific plot types</h2>
+          <p>
+            Covers embeddings, spatial omics maps, clustered heatmaps, distribution violins, microscopy evidence, method benchmarks, and composite multi-panel plates.
+          </p>
+        </div>
       </section>
 
-      <section class="examples" aria-label="Example scientific plots">
-        <div class="section-copy">
-          <p class="eyebrow">Examples</p>
-          <h2>Plot styles the gallery can guide</h2>
+      <section class="examples">
+        <div class="section-head">
+          <p class="eyebrow">Runnable Plot-Type Examples</p>
+          <h2>From single panels to composite plates</h2>
         </div>
         <div class="example-grid">
           <article>
@@ -100,7 +192,7 @@
           </article>
           <article>
             <img src="assets/examples/bar_chart_example.png" alt="Bar chart example" />
-            <h3>Bar charts</h3>
+            <h3>Benchmarks</h3>
           </article>
           <article>
             <img src="assets/examples/multi_panel_figure_example.png" alt="Multi-panel figure example" />
@@ -108,21 +200,119 @@
           </article>
         </div>
       </section>
-
-      <section class="install">
-        <div class="section-copy">
-          <p class="eyebrow">First run</p>
-          <h2>Install, open, select</h2>
-          <p>
-            The bootstrap installs the CLI and Codex skill wrapper. The first-run command creates a starter session and opens the local gallery.
-          </p>
-        </div>
-        <div class="command-panel" aria-label="Install commands">
-          <pre><code>curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | bash</code></pre>
-          <pre><code>~/AgentFigureGallery/.venv/bin/agentfiguregallery first-run --open</code></pre>
-          <pre><code>npx add-skill Dsadd4/AgentFigureGallery</code></pre>
-        </div>
-      </section>
     </main>
+
+    <footer class="site-footer">
+      <p>MIT Licensed &middot; <a href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">Dsadd4/AgentFigureGallery</a> &middot; Self-evolving taste memory for scientific plotting agents.</p>
+    </footer>
+
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Full resolution preview">
+      <button type="button" id="closeLightbox" class="lightbox-close">Close (Esc)</button>
+      <img id="lightboxImg" alt="Full resolution figure preview" />
+    </div>
+
+    <script>
+      const stageImg = document.getElementById("stageImage");
+      const stageTabs = document.querySelectorAll(".stage-tab");
+      const VIEWS = {
+        hero: {
+          src: "assets/showcase_evolution_hero.png",
+          alt: "Gen 0 to Gen 3 self-evolution showcase",
+        },
+        plate: {
+          src: "assets/showcase_gen3_nature_plate.png",
+          alt: "Full-resolution Gen 3 Nature-caliber synthetic multi-panel plate",
+        },
+      };
+      stageTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stageTabs.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          const v = VIEWS[btn.dataset.view];
+          stageImg.src = v.src;
+          stageImg.alt = v.alt;
+        });
+      });
+
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      stageImg.addEventListener("click", () => {
+        lightboxImg.src = stageImg.src;
+        lightbox.classList.remove("hidden");
+      });
+      const closeBox = () => lightbox.classList.add("hidden");
+      document.getElementById("closeLightbox").addEventListener("click", closeBox);
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeBox();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeBox();
+      });
+
+      const COMMANDS = {
+        all: {
+          label: "Bootstrap + auto-detect all installed coding agents",
+          cmd: "curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | bash",
+        },
+        "claude-code": {
+          label: "Install personal skill for Claude Code (~/.claude/skills)",
+          cmd: 'curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="claude-code" bash',
+        },
+        codex: {
+          label: "Install personal skill for Codex (~/.codex/skills)",
+          cmd: 'curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="codex" bash',
+        },
+        cursor: {
+          label: "Install skill + optional project rule for Cursor",
+          cmd: 'curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="cursor" bash',
+        },
+        antigravity: {
+          label: "Install personal skill for Antigravity (~/.gemini/config/skills)",
+          cmd: 'curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="antigravity" bash',
+        },
+        "gemini-cli": {
+          label: "Install personal skill for Gemini CLI (~/.gemini/skills)",
+          cmd: 'curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="gemini-cli" bash',
+        },
+        opencode: {
+          label: "Install personal skill for OpenCode (~/.config/opencode/skills)",
+          cmd: 'curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="opencode" bash',
+        },
+        windsurf: {
+          label: "Install personal skill for Windsurf (~/.codeium/windsurf/skills)",
+          cmd: 'curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="windsurf" bash',
+        },
+      };
+      const cmdLabel = document.getElementById("cmdLabel");
+      const installCmd = document.getElementById("installCmd");
+      const copyBtn = document.getElementById("copyBtn");
+      document.querySelectorAll(".agent-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".agent-tab").forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          const item = COMMANDS[btn.dataset.agent];
+          cmdLabel.textContent = item.label;
+          installCmd.textContent = item.cmd;
+          copyBtn.textContent = "Copy";
+        });
+      });
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(installCmd.textContent);
+          copyBtn.textContent = "Copied";
+          setTimeout(() => (copyBtn.textContent = "Copy"), 1600);
+        } catch {
+          copyBtn.textContent = "Select text";
+        }
+      });
+    </script>
   </body>
 </html>

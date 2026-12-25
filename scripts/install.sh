@@ -3,9 +3,10 @@ set -euo pipefail
 
 REPO_URL="${AFG_REPO_URL:-https://github.com/Dsadd4/AgentFigureGallery.git}"
 INSTALL_DIR="${AFG_INSTALL_DIR:-$HOME/AgentFigureGallery}"
-AGENT_TARGETS="${AFG_AGENT_TARGETS:-codex}"
+AGENT_TARGETS="${AFG_AGENT_TARGETS:-all}"
 INSTALL_FULL_PUBLIC="${AFG_INSTALL_FULL_PUBLIC:-0}"
 MANIFEST_URL="${AFG_MANIFEST_URL:-https://huggingface.co/datasets/dsadd4/AgentFigureGallery/resolve/main/resource_manifest.json}"
+MIRROR="${AFG_MIRROR:-}"
 
 log() {
   printf '[AgentFigureGallery] %s\n' "$*"
@@ -85,13 +86,13 @@ export AGENT_FIGURE_GALLERY_ROOT="$INSTALL_DIR"
 NORMALIZED_TARGETS="${AGENT_TARGETS//,/ }"
 for target in $NORMALIZED_TARGETS; do
   case "$target" in
-    codex|claude-code|cursor)
+    all|codex|claude-code|cursor|antigravity|gemini-cli|opencode|windsurf)
       log "installing agent skill: $target"
       "$VENV_CLI" install-skill --target "$target" --force
       ;;
     *)
       printf 'Unsupported AFG_AGENT_TARGETS item: %s\n' "$target" >&2
-      printf 'Supported targets: codex, claude-code, cursor\n' >&2
+      printf 'Supported targets: all, codex, claude-code, cursor, antigravity, gemini-cli, opencode, windsurf\n' >&2
       exit 1
       ;;
   esac
@@ -110,11 +111,16 @@ log "running doctor"
 "$VENV_CLI" doctor
 
 if [ "$INSTALL_FULL_PUBLIC" = "1" ]; then
-  log "downloading full-public KB from Hugging Face"
-  "$VENV_CLI" setup --pack full-public --manifest-url "$MANIFEST_URL"
+  log "downloading full-public KB"
+  if [ -n "$MIRROR" ]; then
+    "$VENV_CLI" setup --pack full-public --manifest-url "$MANIFEST_URL" --mirror "$MIRROR"
+  else
+    "$VENV_CLI" setup --pack full-public --manifest-url "$MANIFEST_URL"
+  fi
 else
   log "full-public KB download skipped"
   log "run later: $VENV_CLI setup --pack full-public --manifest-url $MANIFEST_URL"
+  log "restricted network fallback: $VENV_CLI setup --pack full-public --mirror github-api"
 fi
 
 cat <<EOF

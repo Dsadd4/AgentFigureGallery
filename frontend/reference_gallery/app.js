@@ -1,19 +1,58 @@
 const state = {
   sessions: [],
   session: null,
+  evolution: null,
+  selectedTags: new Set(),
   filter: "all",
   query: "",
   source: "all",
 };
+
+const TAG_LABELS = {
+  clean_palette: "+ Clean palette",
+  high_density: "+ High density",
+  clear_hierarchy: "+ Clear hierarchy",
+  zoom_detail: "+ Zoom detail",
+  direct_labels: "+ Direct labels",
+  compact_layout: "+ Compact layout",
+  harsh_colors: "- Harsh colors",
+  too_sparse: "- Too sparse",
+  cluttered: "- Cluttered",
+  label_overlap: "- Label overlap",
+  heavy_grid: "- Heavy grid",
+  monotone_style: "- Monotone style",
+};
+
+const POSITIVE_TAGS = new Set([
+  "clean_palette",
+  "high_density",
+  "clear_hierarchy",
+  "zoom_detail",
+  "direct_labels",
+  "compact_layout",
+]);
 
 const el = {
   sessionSelect: document.getElementById("sessionSelect"),
   reloadSessions: document.getElementById("reloadSessions"),
   plotType: document.getElementById("plotType"),
   candidateLimit: document.getElementById("candidateLimit"),
+  minQuality: document.getElementById("minQuality"),
+  visualFilter: document.getElementById("visualFilter"),
   strategySelect: document.getElementById("strategySelect"),
   taskInput: document.getElementById("taskInput"),
   generateSession: document.getElementById("generateSession"),
+  generateStatus: document.getElementById("generateStatus"),
+  reasonTagTray: document.getElementById("reasonTagTray"),
+  quickNoteInput: document.getElementById("quickNoteInput"),
+  evoGenBadge: document.getElementById("evoGenBadge"),
+  evoStatsText: document.getElementById("evoStatsText"),
+  toggleStyleGuide: document.getElementById("toggleStyleGuide"),
+  triggerEvolve: document.getElementById("triggerEvolve"),
+  styleGuideDrawer: document.getElementById("styleGuideDrawer"),
+  styleGuidePath: document.getElementById("styleGuidePath"),
+  styleGuideContent: document.getElementById("styleGuideContent"),
+  closeStyleGuide: document.getElementById("closeStyleGuide"),
   exportBundle: document.getElementById("exportBundle"),
   clearRejected: document.getElementById("clearRejected"),
   message: document.getElementById("message"),
@@ -35,12 +74,38 @@ function setMessage(text) {
   el.message.textContent = text || "";
 }
 
+function setGenerateStatus(text) {
+  if (el.generateStatus) el.generateStatus.textContent = text || "";
+}
+
+function csrfToken() {
+  const meta = document.querySelector('meta[name="afg-csrf"]');
+  return meta ? meta.getAttribute("content") || "" : "";
+}
+
 async function api(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {}),
+  };
+  const token = csrfToken();
+  if (token) {
+    headers["X-AFG-CSRF"] = token;
+  }
   const response = await fetch(path, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    headers,
   });
-  const payload = await response.json();
+  const text = await response.text();
+  let payload = {};
+  try {
+    payload = text ? JSON.parse(text) : {};
+  } catch {
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+    throw new Error("Server returned non-JSON response.");
+  }
   if (!response.ok || payload.error) {
     throw new Error(payload.error || `Request failed: ${response.status}`);
   }
@@ -73,13 +138,67 @@ async function loadSessions(preferred) {
   }
 }
 
+function renderReasonTagTray() {
+  if (!el.reasonTagTray) return;
+  el.reasonTagTray.innerHTML = "";
+  for (const [key, label] of Object.entries(TAG_LABELS)) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    const kind = POSITIVE_TAGS.has(key) ? "pos" : "neg";
+    chip.className = `tag-chip ${kind}${state.selectedTags.has(key) ? " active" : ""}`;
+    chip.textContent = label;
+    chip.addEventListener("click", () => {
+      if (state.selectedTags.has(key)) {
+        state.selectedTags.delete(key);
+      } else {
+        state.selectedTags.add(key);
+      }
+      renderReasonTagTray();
+    });
+    el.reasonTagTray.appendChild(chip);
+  }
+}
+
+function updateEvolutionBar(evo) {
+  if (!evo) return;
+  if (el.evoGenBadge) el.evoGenBadge.textContent = `Gen ${evo.generation || 1}`;
+  const stats = evo.stats || {};
+  const antiCount = evo.anti_pattern_count != null
+    ? evo.anti_pattern_count
+    : (evo.anti_patterns || []).length;
+  const approvedCount = evo.approved_count != null
+    ? evo.approved_count
+    : (evo.approved_anchors || []).length;
+  if (el.evoStatsText) {
+    el.evoStatsText.textContent =
+      `Learned: ${stats.total_likes || 0} likes · ${stats.total_rejects || 0} rejects · ` +
+      `${antiCount} anti-patterns · ${approvedCount} gold anchors`;
+  }
+  if (el.styleGuidePath && evo.living_style_guide_path) {
+    el.styleGuidePath.textContent = evo.living_style_guide_path;
+  }
+  if (el.styleGuideContent && evo.living_style_guide_markdown) {
+    el.styleGuideContent.textContent = evo.living_style_guide_markdown;
+  }
+}
+
+async function refreshEvolution(bump = false) {
+  const payload = bump
+    ? await api("/api/evolve", { method: "POST", body: JSON.stringify({ bump: true }) })
+    : await api("/api/evolution");
+  state.evolution = payload;
+  updateEvolutionBar(payload);
+  return payload;
+}
+
 async function loadSession(sessionPath) {
   state.session = await api(`/api/session?session=${encodeURIComponent(sessionPath)}`);
   el.sessionSelect.value = state.session.session_json;
   const resolved = state.session.resolved || {};
   const globalCounts = state.session.global_status_counts || {};
   el.sessionTitle.textContent = `${state.session.session_id || "Reference session"}`;
-  el.sessionMeta.textContent = `${resolved.plot_type || "unknown"} | ${state.session.candidates.length} candidates | global liked ${globalCounts.global_liked || 0}, global rejected ${globalCounts.global_rejected || 0} | ${state.session.session_json}`;
+  el.sessionMeta.textContent = `${resolved.plot_type || "unknown"} | ${state.session.candidates.length} candidates | global liked ${globalCounts.global_liked || 0}, global rejected ${globalCounts.global_rejected || 0}`;
+  if (state.session.evolution) updateEvolutionBar(state.session.evolution);
   populateSourceFilter();
   render();
 }
@@ -138,6 +257,9 @@ function candidateText(candidate) {
     candidate.example_id,
     candidate.why_suggested,
     candidate.script_path,
+    candidate.relevance_reasons && candidate.relevance_reasons.join(" "),
+    candidate.taste_reasons && candidate.taste_reasons.join(" "),
+    candidate.facets && Object.values(candidate.facets).flat().join(" "),
   ]
     .filter(Boolean)
     .join(" ")
@@ -222,6 +344,38 @@ function candidateCard(candidate) {
   summary.className = "summary";
   summary.textContent = candidate.why_suggested || candidate.source_output_path || candidate.script_path || "";
 
+  const meta = document.createElement("div");
+  meta.className = "summary";
+  const facets = candidate.facets || {};
+  const facetText = Object.entries(facets)
+    .map(([key, values]) => `${key}: ${values.slice(0, 4).join(", ")}`)
+    .slice(0, 3)
+    .join(" | ");
+  const quality = candidate.quality_assessment || {};
+  const qualityText = quality.flags && quality.flags.length ? `quality: ${quality.flags.join(", ")}` : `quality: ${quality.score || candidate.quality_score || "n/a"}`;
+  const visual = candidate.visual_assessment || {};
+  const visualText = visual.checked && visual.metrics
+    ? `visual: color ${visual.metrics.colored_density}, rows ${visual.metrics.row_occupancy}, cols ${visual.metrics.col_occupancy}`
+    : "";
+  const relevanceText = candidate.relevance_reasons && candidate.relevance_reasons.length
+    ? `match: ${candidate.relevance_reasons.slice(0, 3).join(" | ")}`
+    : "";
+  meta.textContent = [facetText, qualityText, visualText, relevanceText].filter(Boolean).join(" | ");
+
+  const tasteRow = document.createElement("div");
+  if (typeof candidate.taste_score === "number" && Math.abs(candidate.taste_score) >= 0.5) {
+    const pill = document.createElement("span");
+    pill.className = `taste-pill${candidate.taste_score < 0 ? " negative" : ""}`;
+    pill.textContent = `Taste ${candidate.taste_score > 0 ? "+" : ""}${candidate.taste_score.toFixed(1)}`;
+    tasteRow.appendChild(pill);
+    if (candidate.taste_reasons && candidate.taste_reasons.length) {
+      const reasonSpan = document.createElement("span");
+      reasonSpan.className = "message";
+      reasonSpan.textContent = candidate.taste_reasons.slice(0, 2).join(" · ");
+      tasteRow.appendChild(reasonSpan);
+    }
+  }
+
   const actions = document.createElement("div");
   actions.className = "actions";
   actions.append(
@@ -234,7 +388,9 @@ function candidateCard(candidate) {
     actionButton("G Clear", "global_clear", candidate)
   );
 
-  body.append(head, repo, summary, actions);
+  body.append(head, repo, summary, meta);
+  if (tasteRow.childNodes.length) body.append(tasteRow);
+  body.append(actions);
   card.append(image, body);
   return card;
 }
@@ -256,15 +412,25 @@ function actionButton(label, action, candidate) {
     try {
       button.disabled = true;
       const candidateId = candidate.candidate_id || candidate.stable_candidate_id || candidate.display_id || candidate.session_candidate_id;
+      const tags = Array.from(state.selectedTags);
+      const note = el.quickNoteInput ? el.quickNoteInput.value.trim() : "";
       state.session = await api("/api/preferences", {
         method: "POST",
         body: JSON.stringify({
           session: activeSessionValue(),
           candidate_id: candidateId,
           action,
+          tags,
+          note,
           updated_at: new Date().toISOString(),
         }),
       });
+      if (tags.length || note) {
+        state.selectedTags.clear();
+        renderReasonTagTray();
+        if (el.quickNoteInput) el.quickNoteInput.value = "";
+      }
+      if (state.session.evolution) updateEvolutionBar(state.session.evolution);
       populateSourceFilter();
       render();
     } catch (error) {
@@ -294,10 +460,16 @@ el.sessionSelect.addEventListener("change", async () => {
 });
 
 el.generateSession.addEventListener("click", async () => {
+  const originalLabel = el.generateSession.textContent;
   try {
     setMessage("Generating session...");
+    setGenerateStatus("Generating session. Visual filtering may take a few seconds.");
+    el.generateSession.disabled = true;
+    el.generateSession.textContent = "Generating...";
     const plotType = el.plotType.value;
     const limit = Number(el.candidateLimit.value || 100);
+    const minQuality = Number(el.minQuality.value || 40);
+    const visualFilter = el.visualFilter.value || "balanced";
     const strategy = el.strategySelect.value || "explore";
     const seed = Date.now();
     const sessionId = `gallery_${plotType}_${strategy}_${seed}`;
@@ -307,15 +479,23 @@ el.generateSession.addEventListener("click", async () => {
         plot_type: plotType,
         task: el.taskInput.value,
         limit,
+        min_quality: minQuality,
+        visual_filter: visualFilter,
         session_id: sessionId,
         strategy,
         seed,
       }),
     });
-    await loadSessions(payload.session_id);
+    const generatedSession = payload.paths && payload.paths.session_json ? payload.paths.session_json : payload.session_id;
+    await loadSessions(generatedSession);
     setMessage(`Generated ${payload.session_id}.`);
+    setGenerateStatus(`Generated ${payload.session_id} (${(payload.candidates || []).length} candidates).`);
   } catch (error) {
     setMessage(error.message);
+    setGenerateStatus(error.message);
+  } finally {
+    el.generateSession.disabled = false;
+    el.generateSession.textContent = originalLabel;
   }
 });
 
@@ -368,4 +548,35 @@ for (const button of el.filters) {
   });
 }
 
+if (el.toggleStyleGuide) {
+  el.toggleStyleGuide.addEventListener("click", async () => {
+    try {
+      await refreshEvolution(false);
+      el.styleGuideDrawer.classList.toggle("hidden");
+    } catch (error) {
+      setMessage(error.message);
+    }
+  });
+}
+
+if (el.closeStyleGuide) {
+  el.closeStyleGuide.addEventListener("click", () => {
+    el.styleGuideDrawer.classList.add("hidden");
+  });
+}
+
+if (el.triggerEvolve) {
+  el.triggerEvolve.addEventListener("click", async () => {
+    try {
+      const evo = await refreshEvolution(true);
+      el.styleGuideDrawer.classList.remove("hidden");
+      setMessage(`Evolved to Gen ${evo.generation}: ${evo.living_style_guide_path}`);
+    } catch (error) {
+      setMessage(error.message);
+    }
+  });
+}
+
+renderReasonTagTray();
+refreshEvolution(false).catch(() => {});
 loadSessions().catch((error) => setMessage(error.message));

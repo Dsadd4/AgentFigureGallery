@@ -1,65 +1,69 @@
 ---
 name: agent-figure-gallery
-description: Query visual scientific figure references, show candidates for human preference selection, export selected reference bundles, and guide plotting agents from human-selected visual examples to code action.
+description: Self-evolving visual taste memory and scientific figure reference gallery for coding agents. Query visual references, learn from human likes/rejects and reason tags, read the personal LIVING_STYLE_GUIDE.md, export reference bundles, and close the loop after plotting so figure aesthetics continuously improve.
 ---
 
-# Agent Figure Gallery
+# Agent Figure Gallery (v0.2 — Self-Evolving Taste Memory)
 
 ## Core Rule
 
-Treat this skill as a lightweight controller. Do not load the full visual corpus into the skill. Use `AGENT_FIGURE_GALLERY_ROOT` or `DRAWING_KB_ROOT` to point at the external AgentFigureGallery knowledge base.
+Treat this skill as a lightweight controller backed by two cleanly separated locations:
 
-## Key Files
+- **Knowledge Base (code & visual corpus)**: `AGENT_FIGURE_GALLERY_ROOT=/path/to/AgentFigureGallery`
+- **Personal Taste Memory (persistent, git-safe)**: `~/.agentfiguregallery/` (override via `AFG_PROFILE_DIR`)
+  - `preferences.json`: cross-session likes, rejects, and reason tags
+  - `taste_profile.json`: learned source, facet, library, and visual-signature weights (`Gen N`)
+  - `LIVING_STYLE_GUIDE.md`: auto-distilled aesthetic rules, preferred anchors, and enforced anti-patterns
+  - `approved_gallery/`: human-approved personal gold figures and scripts
 
-- KB root: `AGENT_FIGURE_GALLERY_ROOT=/path/to/AgentFigureGallery`
-- CLI: `agentfiguregallery` or `python -m agentfiguregallery.cli`
-- Gallery server: backend command that serves the reference gallery on localhost
-- Candidate index: `data/reference_candidate_index.json`
-- Global preferences: `data/reference_global_preferences.json`
-- Reference sessions: `outputs/reference_sessions/`
+## Self-Evolving Workflow
 
-## Minimal Workflow
-
-1. Resolve the KB root:
+1. **Read the user's Living Style Guide first** (if present):
    ```bash
-   export AGENT_FIGURE_GALLERY_ROOT=/path/to/AgentFigureGallery
+   cat ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md
    ```
-2. Query before reading individual references:
+   Or refresh and inspect via:
+   ```bash
+   agentfiguregallery evolve
+   ```
+2. **Query references** (automatically ranked by quality, task facets, and learned personal taste):
    ```bash
    agentfiguregallery query --task "<user task>"
    ```
-3. Generate visible candidates:
+3. **Open the browser gallery** for visual human-in-the-loop selection:
    ```bash
-   agentfiguregallery gallery --plot-type <plot_type> --task "<user task>" --limit 50 --serve
+   agentfiguregallery gallery --plot-type <plot_type> --task "<user task>" --min-quality 40 --visual-filter balanced --limit 50 --serve
    ```
-4. Record human preferences:
+4. **Record preferences + lightweight reason tags** (updates `taste_profile.json` and `LIVING_STYLE_GUIDE.md` immediately):
    ```bash
-   agentfiguregallery prefer --session outputs/reference_sessions/<session_id> --like <ID> --reject <ID> --select <ID>
+   agentfiguregallery prefer --session <session_id> --like <ID> --select <ID> --tags clean_palette zoom_detail
+   agentfiguregallery prefer --session <session_id> --global-reject <ID> --tags harsh_colors label_overlap --note "<rule>"
    ```
-5. Export a selected bundle:
+5. **Export the evolved reference bundle**:
    ```bash
-   agentfiguregallery bundle --session outputs/reference_sessions/<session_id> --copy-scripts
+   agentfiguregallery bundle --session <session_id> --copy-scripts
    ```
-6. Use the bundle before writing or revising plotting code.
+6. **Generate publication-quality plotting code** following `LIVING_STYLE_GUIDE.md`, `selected_references`, `approved_anchors`, and strictly obeying all `anti_patterns`.
+7. **Close the evolution loop after rendering** so every iteration makes future figures sharper:
+   - If the user approves the figure:
+     ```bash
+     agentfiguregallery feedback --figure <out.png> --verdict approve --plot-type <plot_type> --code <script.py> --reason "<what worked>"
+     ```
+   - If the user requests revisions or rejects a visual choice:
+     ```bash
+     agentfiguregallery feedback --figure <out.png> --verdict revise --plot-type <plot_type> --reason "<anti-pattern to never repeat>"
+     ```
 
-## Preference Semantics
+## Taxonomy & Quality Rules
 
-- `like`: useful for this task or plot type.
-- `reject`: not useful for this task or plot type.
-- `select`: use this candidate for the current agent action.
-- `global_like`: generally useful across tasks.
-- `global_reject`: hide from future sessions.
+Treat `plot_type` as a compatibility selector and prefer session `facets` when judging fit:
 
-Local preferences must preserve `plot_type`. Global preferences are cross-task.
+- `multi_panel_figure` is a layout facet (`layout=multi_panel`), not a statistical chart type.
+- `benchmark_performance` is an analysis task; avoid turning every benchmark into monotone bars.
+- `microscopy_panel` is image evidence; `embedding_plot` combines scatter grammar with manifold semantics.
+- Use `--min-quality 40 --visual-filter balanced` by default; use `--visual-filter off` only for raw audits.
 
-## Validation
+## Reason Tags
 
-After changing the CLI, gallery, preference logic, or bundle export:
-
-```bash
-agentfiguregallery gallery --plot-type embedding_plot --limit 20 --serve
-agentfiguregallery prefer --session outputs/reference_sessions/<session_id> --like E01 --select E02
-agentfiguregallery bundle --session outputs/reference_sessions/<session_id>
-```
-
-Success means visible candidates render, stable IDs are shown, preferences persist, global rejects are hidden from later generated sessions, and the bundle contains selected references plus source code paths.
+- Positive: `clean_palette`, `high_density`, `clear_hierarchy`, `zoom_detail`, `direct_labels`, `compact_layout`
+- Negative (auto-added to anti-patterns): `harsh_colors`, `too_sparse`, `cluttered`, `label_overlap`, `heavy_grid`, `monotone_style`

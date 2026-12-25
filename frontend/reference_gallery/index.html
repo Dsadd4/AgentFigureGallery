@@ -3,17 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Drawing Reference Gallery</title>
-    <link rel="stylesheet" href="/static/styles.css?v=like-scope-2" />
+    <title>AgentFigureGallery — Self-Evolving Reference Gallery</title>
+    <link rel="stylesheet" href="/static/styles.css?v=evolution-0.2" />
   </head>
   <body>
     <main class="app-shell">
       <aside class="sidebar">
         <div class="brand">
-          <div class="brand-mark">DR</div>
+          <div class="brand-mark">AFG</div>
           <div>
-            <h1>Reference Gallery</h1>
-            <p id="rootLabel">Drawing KB</p>
+            <h1>AgentFigureGallery</h1>
+            <p id="rootLabel">Self-evolving taste memory</p>
           </div>
         </div>
 
@@ -39,6 +39,13 @@
           </select>
           <label for="candidateLimit">Count</label>
           <input id="candidateLimit" type="number" min="12" max="200" step="4" value="100" />
+          <label for="minQuality">Min Quality</label>
+          <input id="minQuality" type="number" min="0" max="100" step="5" value="40" />
+          <label for="visualFilter">Visual Filter</label>
+          <select id="visualFilter">
+            <option value="balanced">Balanced</option>
+            <option value="off">Off</option>
+          </select>
           <label for="strategySelect">Strategy</label>
           <select id="strategySelect">
             <option value="explore">Explore</option>
@@ -48,6 +55,13 @@
           <label for="taskInput">Task</label>
           <textarea id="taskInput" rows="3">Choose Nature-style references.</textarea>
           <button id="generateSession">Generate</button>
+          <p id="generateStatus" class="message"></p>
+        </section>
+
+        <section class="control-block">
+          <label>Quick Reason Tags (optional, applied on next click)</label>
+          <div id="reasonTagTray" class="tag-tray"></div>
+          <input id="quickNoteInput" type="text" placeholder="Optional short rule note (e.g. avoid heavy grid)" />
         </section>
 
         <section class="control-block">
@@ -58,6 +72,25 @@
       </aside>
 
       <section class="workspace">
+        <section id="evolutionBar" class="evolution-bar">
+          <div class="evolution-summary">
+            <span id="evoGenBadge" class="evo-badge">Gen 1</span>
+            <span id="evoStatsText" class="evo-stats">Loading taste memory...</span>
+          </div>
+          <div class="evolution-actions">
+            <button id="toggleStyleGuide" class="secondary small">Living Style Guide</button>
+            <button id="triggerEvolve" class="small">Evolve Gen +1</button>
+          </div>
+        </section>
+
+        <section id="styleGuideDrawer" class="style-guide-drawer hidden">
+          <div class="drawer-head">
+            <strong id="styleGuidePath">~/.agentfiguregallery/LIVING_STYLE_GUIDE.md</strong>
+            <button id="closeStyleGuide" class="secondary small">Close</button>
+          </div>
+          <pre id="styleGuideContent" class="style-guide-pre"></pre>
+        </section>
+
         <header class="toolbar">
           <div>
             <h2 id="sessionTitle">No session loaded</h2>
@@ -74,7 +107,7 @@
         </header>
 
         <div class="search-row">
-          <input id="searchInput" type="search" placeholder="Filter by id, repo, subtype, summary" />
+          <input id="searchInput" type="search" placeholder="Filter by id, repo, subtype, taste match, summary" />
           <select id="sourceFilter">
             <option value="all">All sources</option>
           </select>
@@ -84,6 +117,6 @@
       </section>
     </main>
 
-    <script src="/static/app.js?v=like-scope-2"></script>
+    <script src="/static/app.js?v=evolution-0.2"></script>
   </body>
 </html>

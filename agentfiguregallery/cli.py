@@ -7,30 +7,65 @@ import shutil
 from pathlib import Path
 
 from . import __version__
-from .server import export_bundle, generate_session, resolve_session, run_server, update_preference
+from .evolution import (
+    ALL_REASON_TAGS,
+    evolve_profile,
+    living_style_guide_file,
+    load_taste_profile,
+    peek_taste_profile,
+    profile_dir,
+    record_figure_feedback,
+    score_candidate_with_taste,
+)
+from .server import export_bundle, generate_session, load_index as load_resolved_index, resolve_session, run_server, update_preference
+from .taxonomy import QUALITY_SCORE_FLOOR, candidate_relevance, infer_query_intent, quality_assessment, visual_matrix_assessment
 
 
 SKILL_NAME = "agent-figure-gallery"
-INSTALL_TARGETS = ["codex", "claude-code", "cursor"]
+INSTALL_TARGETS = [
+    "codex",
+    "claude-code",
+    "cursor",
+    "antigravity",
+    "gemini-cli",
+    "opencode",
+    "windsurf",
+]
 TARGET_LABELS = {
     "codex": "Codex",
     "claude-code": "Claude Code",
-    "cursor": "Cursor-compatible",
+    "cursor": "Cursor",
+    "antigravity": "Antigravity",
+    "gemini-cli": "Gemini CLI",
+    "opencode": "OpenCode",
+    "windsurf": "Windsurf",
 }
 TARGET_HOME_ENV = {
     "codex": "CODEX_HOME",
     "claude-code": "CLAUDE_HOME",
     "cursor": "CURSOR_HOME",
+    "antigravity": "ANTIGRAVITY_HOME",
+    "gemini-cli": "GEMINI_HOME",
+    "opencode": "OPENCODE_HOME",
+    "windsurf": "WINDSURF_HOME",
 }
 TARGET_HOME_SUBDIR = {
-    "codex": ".codex",
-    "claude-code": ".claude",
-    "cursor": ".cursor",
+    "codex": Path(".codex"),
+    "claude-code": Path(".claude"),
+    "cursor": Path(".cursor"),
+    "antigravity": Path(".gemini") / "config",
+    "gemini-cli": Path(".gemini"),
+    "opencode": Path(".config") / "opencode",
+    "windsurf": Path(".codeium") / "windsurf",
 }
 TARGET_PROJECT_SKILLS_DIR = {
     "codex": Path(".codex") / "skills",
     "claude-code": Path(".claude") / "skills",
     "cursor": Path(".cursor") / "skills",
+    "antigravity": Path(".gemini") / "skills",
+    "gemini-cli": Path(".gemini") / "skills",
+    "opencode": Path(".opencode") / "skills",
+    "windsurf": Path(".windsurf") / "skills",
 }
 
 
@@ -42,7 +77,12 @@ def build_parser() -> argparse.ArgumentParser:
     doctor.add_argument("--json", action="store_true")
 
     install_skill = subparsers.add_parser("install-skill", help="Install the lightweight agent skill wrapper.")
-    install_skill.add_argument("--target", choices=INSTALL_TARGETS, default="codex")
+    install_skill.add_argument(
+        "--target",
+        choices=INSTALL_TARGETS + ["all"],
+        default="codex",
+        help="Target coding agent (or 'all' to auto-detect and install for installed agents).",
+    )
     install_skill.add_argument(
         "--scope",
         choices=["personal", "project"],
@@ -79,6 +119,9 @@ def build_parser() -> argparse.ArgumentParser:
     query = subparsers.add_parser("query", help="Resolve a task or plot type to available candidate counts.")
     query.add_argument("--task", default="")
     query.add_argument("--plot-type", default="")
+    query.add_argument("--limit", type=int, default=8, help="Show the top N candidate previews in JSON output.")
+    query.add_argument("--min-quality", type=float, default=QUALITY_SCORE_FLOOR)
+    query.add_argument("--visual-filter", choices=["balanced", "off"], default="balanced")
     query.add_argument("--json", action="store_true")
 
     gallery = subparsers.add_parser("gallery", help="Generate a reference session, optionally serving the UI.")
@@ -88,6 +131,8 @@ def build_parser() -> argparse.ArgumentParser:
     gallery.add_argument("--session-id", default="")
     gallery.add_argument("--strategy", choices=["top", "explore", "random"], default="explore")
     gallery.add_argument("--seed", type=int)
+    gallery.add_argument("--min-quality", type=float, default=QUALITY_SCORE_FLOOR)
+    gallery.add_argument("--visual-filter", choices=["balanced", "off"], default="balanced")
     gallery.add_argument("--serve", action="store_true")
     gallery.add_argument("--host", default="127.0.0.1")
     gallery.add_argument("--port", type=int, default=8765)
@@ -102,6 +147,8 @@ def build_parser() -> argparse.ArgumentParser:
     first_run.add_argument("--session-id", default="")
     first_run.add_argument("--strategy", choices=["top", "explore", "random"], default="explore")
     first_run.add_argument("--seed", type=int, default=7)
+    first_run.add_argument("--min-quality", type=float, default=QUALITY_SCORE_FLOOR)
+    first_run.add_argument("--visual-filter", choices=["balanced", "off"], default="balanced")
     first_run.add_argument("--host", default="127.0.0.1")
     first_run.add_argument("--port", type=int, default=8765)
     first_run.add_argument("--open", action="store_true", help="Open the gallery in the default browser and serve it.")
@@ -121,16 +168,43 @@ def build_parser() -> argparse.ArgumentParser:
     prefer.add_argument("--global-like", nargs="+", action="append", default=[])
     prefer.add_argument("--global-reject", nargs="+", action="append", default=[])
     prefer.add_argument("--global-clear", nargs="+", action="append", default=[])
+    prefer.add_argument(
+        "--tags",
+        nargs="+",
+        default=[],
+        help=f"Optional reason tags ({', '.join(sorted(ALL_REASON_TAGS))}).",
+    )
+    prefer.add_argument("--note", default="", help="Optional free-text preference note.")
 
     bundle = subparsers.add_parser("bundle", help="Export selected references for upstream agent action.")
     bundle.add_argument("--session", required=True)
     bundle.add_argument("--copy-scripts", action="store_true")
     bundle.add_argument("--json", action="store_true")
 
+    evolve = subparsers.add_parser(
+        "evolve",
+        help="Distill personal preferences into LIVING_STYLE_GUIDE.md and inspect taste evolution.",
+    )
+    evolve.add_argument("--bump", action="store_true", help="Explicitly increment taste generation.")
+    evolve.add_argument("--json", action="store_true")
+
+    feedback = subparsers.add_parser(
+        "feedback",
+        help="Close the post-plot loop by approving a generated figure or locking in a revision rule.",
+    )
+    feedback.add_argument("--figure", type=Path, required=True, help="Path to the generated figure PNG/PDF.")
+    feedback.add_argument("--verdict", choices=["approve", "revise"], required=True)
+    feedback.add_argument("--plot-type", default="multi_panel_figure")
+    feedback.add_argument("--reason", default="", help="Why this figure passed or should be revised.")
+    feedback.add_argument("--tags", nargs="+", default=[], help="Optional reason tags.")
+    feedback.add_argument("--code", type=Path, help="Optional plotting script to archive with approved figures.")
+    feedback.add_argument("--json", action="store_true")
+
     setup = subparsers.add_parser("setup", help="Download and configure a full KB asset pack.")
     setup.add_argument("--pack", default="public-preview")
     setup.add_argument("--manifest", default="")
     setup.add_argument("--manifest-url", default="")
+    setup.add_argument("--mirror", default="", help="Optional mirror base URL or 'github-api' fallback.")
     setup.add_argument("--dry-run", action="store_true")
     setup.add_argument("--force", action="store_true")
 
@@ -219,10 +293,7 @@ Rules:
 
 
 def load_index() -> dict:
-    path = root() / "data" / "reference_candidate_index.json"
-    if not path.exists():
-        return {"candidates": [], "summary": {}}
-    return json.loads(path.read_text(encoding="utf-8"))
+    return load_resolved_index(root())
 
 
 def plot_type_counts(candidates: list[dict]) -> dict[str, int]:
@@ -259,9 +330,11 @@ def command_doctor(args: argparse.Namespace) -> int:
         "frontend": frontend_path.exists(),
         "full_public_manifest": manifest_path.exists(),
     }
+    profile = peek_taste_profile(kb_root)
     payload = {
         "version": __version__,
         "root": str(kb_root),
+        "active_pack": index.get("_active_pack", "unknown"),
         "ok": all(checks.values()) and bool(candidates),
         "checks": checks,
         "candidate_total": len(candidates),
@@ -269,13 +342,19 @@ def command_doctor(args: argparse.Namespace) -> int:
         "agent_skill": str(skill_path),
         "agent_skills": agent_skills,
         "codex_skill": agent_skills["codex"],
+        "evolution": {
+            "generation": int(profile.get("generation", 1)),
+            "profile_dir": str(profile_dir(kb_root)),
+            "living_style_guide": str(living_style_guide_file(kb_root)),
+            "stats": profile.get("stats", {}),
+            "anti_patterns": len(profile.get("anti_patterns", [])),
+            "approved_anchors": len(profile.get("approved_anchors", [])),
+        },
         "recommended_commands": [
-            "agentfiguregallery install-skill --target codex",
-            "agentfiguregallery install-skill --target claude-code",
-            "agentfiguregallery install-skill --target cursor",
-            "agentfiguregallery install-cursor-rule --project /path/to/your-cursor-project",
+            "agentfiguregallery install-skill --target all",
+            "agentfiguregallery first-run --open",
+            "agentfiguregallery evolve",
             "agentfiguregallery query --task \"Nature-style embedding map for cell atlas\"",
-            "agentfiguregallery gallery --plot-type embedding_plot --limit 50 --serve",
             f"agentfiguregallery setup --pack full-public --manifest-url {hub_manifest_url}",
         ],
     }
@@ -286,7 +365,13 @@ def command_doctor(args: argparse.Namespace) -> int:
         print(f"root: {payload['root']}")
         for name, passed in checks.items():
             print(f"{'OK' if passed else 'MISSING'} {name}")
-        print(f"candidate_total: {payload['candidate_total']}")
+        print(f"candidate_total: {payload['candidate_total']} ({payload['active_pack']})")
+        evo = payload["evolution"]
+        print(
+            f"taste_memory: Gen {evo['generation']} ({evo['profile_dir']}) | "
+            f"likes={evo['stats'].get('total_likes', 0)} rejects={evo['stats'].get('total_rejects', 0)} "
+            f"anti_patterns={evo['anti_patterns']} approved={evo['approved_anchors']}"
+        )
         if counts:
             print("plot_types:")
             for plot_type, count in counts.items():
@@ -301,66 +386,108 @@ def command_doctor(args: argparse.Namespace) -> int:
     return 0 if payload["ok"] else 1
 
 
-def command_install_skill(args: argparse.Namespace) -> int:
-    kb_root = root()
-    source_dir = skill_source_dir(kb_root)
-    if not (source_dir / "SKILL.md").exists():
-        raise SystemExit(f"Missing skill source: {source_dir}")
+def _detect_installed_targets() -> list[str]:
+    detected: list[str] = []
+    for target in INSTALL_TARGETS:
+        home_env = os.environ.get(TARGET_HOME_ENV[target])
+        base = Path(home_env).expanduser().resolve() if home_env else (Path.home() / TARGET_HOME_SUBDIR[target])
+        if base.exists():
+            detected.append(target)
+    return detected or ["codex", "claude-code"]
 
-    dest_dir = (args.dest or skills_dir(args.target, args.scope)).expanduser().resolve()
+
+def _install_one_skill(
+    kb_root: Path,
+    source_dir: Path,
+    target: str,
+    scope: str,
+    dest_override: Path | None,
+    mode: str,
+    force: bool,
+) -> dict:
+    dest_dir = (dest_override or skills_dir(target, scope)).expanduser().resolve()
     install_dir = dest_dir / source_dir.name
+    if install_dir.resolve() == source_dir.resolve():
+        raise SystemExit(f"Refusing to overwrite skill source directory in place: {source_dir}")
     action = "exists"
 
     if install_dir.exists() or install_dir.is_symlink():
-        if args.force:
+        if force:
             if install_dir.is_symlink() or install_dir.is_file():
                 install_dir.unlink()
             else:
                 shutil.rmtree(install_dir)
         else:
-            payload = {
-                "target": args.target,
-                "target_label": TARGET_LABELS[args.target],
-                "scope": args.scope,
+            return {
+                "target": target,
+                "target_label": TARGET_LABELS[target],
+                "scope": scope,
                 "action": action,
                 "source": str(source_dir),
                 "installed": str(install_dir),
                 "root": str(kb_root),
                 "shell": f"export AGENT_FIGURE_GALLERY_ROOT={kb_root}",
-                "prompt": agent_prompt(args.target),
+                "prompt": agent_prompt(target),
             }
-            if args.json:
-                print(json.dumps(payload, indent=2, ensure_ascii=True))
-            else:
-                print(f"skill already installed: {install_dir}")
-                print(f"refresh with: agentfiguregallery install-skill --target {args.target} --force")
-                print(f"shell: {payload['shell']}")
-                print(f"prompt: {payload['prompt']}")
-            return 0
 
     dest_dir.mkdir(parents=True, exist_ok=True)
-    if args.mode == "symlink":
+    if mode == "symlink":
         install_dir.symlink_to(source_dir, target_is_directory=True)
         action = "symlinked"
     else:
         shutil.copytree(source_dir, install_dir)
         action = "copied"
 
-    payload = {
-        "target": args.target,
-        "target_label": TARGET_LABELS[args.target],
-        "scope": args.scope,
+    return {
+        "target": target,
+        "target_label": TARGET_LABELS[target],
+        "scope": scope,
         "action": action,
         "source": str(source_dir),
         "installed": str(install_dir),
         "root": str(kb_root),
         "shell": f"export AGENT_FIGURE_GALLERY_ROOT={kb_root}",
-        "prompt": agent_prompt(args.target),
+        "prompt": agent_prompt(target),
     }
+
+
+def command_install_skill(args: argparse.Namespace) -> int:
+    kb_root = root()
+    source_dir = skill_source_dir(kb_root)
+    if not (source_dir / "SKILL.md").exists():
+        raise SystemExit(f"Missing skill source: {source_dir}")
+
+    if args.target == "all":
+        targets = _detect_installed_targets()
+        results = [
+            _install_one_skill(
+                kb_root,
+                source_dir,
+                t,
+                args.scope,
+                (args.dest / t) if args.dest else None,
+                args.mode,
+                args.force,
+            )
+            for t in targets
+        ]
+        if args.json:
+            print(json.dumps({"targets": targets, "results": results}, indent=2, ensure_ascii=True))
+        else:
+            for res in results:
+                print(f"[{res['target']}] skill {res['action']}: {res['installed']}")
+            print(f"shell: export AGENT_FIGURE_GALLERY_ROOT={kb_root}")
+        return 0
+
+    payload = _install_one_skill(kb_root, source_dir, args.target, args.scope, args.dest, args.mode, args.force)
     if args.json:
         print(json.dumps(payload, indent=2, ensure_ascii=True))
     else:
-        print(f"skill {action}: {install_dir}")
+        if payload["action"] == "exists":
+            print(f"skill already installed: {payload['installed']}")
+            print(f"refresh with: agentfiguregallery install-skill --target {args.target} --force")
+        else:
+            print(f"skill {payload['action']}: {payload['installed']}")
         print(f"shell: {payload['shell']}")
         print(f"prompt: {payload['prompt']}")
     return 0
@@ -411,42 +538,79 @@ def command_install_cursor_rule(args: argparse.Namespace) -> int:
 
 
 def infer_plot_type(task: str, explicit: str) -> str:
-    if explicit:
-        return explicit
-    text = task.lower()
-    hints = [
-        ("heatmap_matrix", ["heatmap", "matrix"]),
-        ("box_violin_distribution", ["box", "violin", "distribution"]),
-        ("bar_chart", ["bar", "column"]),
-        ("line_chart", ["line", "trend", "trajectory"]),
-        ("embedding_plot", ["umap", "tsne", "embedding"]),
-        ("scatter_plot", ["scatter", "correlation"]),
-        ("spatial_map", ["spatial", "tissue"]),
-        ("microscopy_panel", ["microscopy", "image", "segmentation"]),
-        ("benchmark_performance", ["benchmark", "performance", "accuracy"]),
-        ("multi_panel_figure", ["multi-panel", "multipanel", "panel"]),
-    ]
-    for plot_type, words in hints:
-        if any(word in text for word in words):
-            return plot_type
-    return "multi_panel_figure"
+    return str(infer_query_intent(task, explicit).get("plot_type") or "multi_panel_figure")
 
 
 def command_query(args: argparse.Namespace) -> int:
     index = load_index()
-    plot_type = infer_plot_type(args.task, args.plot_type)
+    intent = infer_query_intent(args.task, args.plot_type)
+    plot_type = str(intent.get("plot_type") or infer_plot_type(args.task, args.plot_type))
     candidates = index.get("candidates", [])
     counts = plot_type_counts(candidates)
+    top_candidates: list[dict] = []
+    low_quality_count = 0
+    visual_filtered_count = 0
+    kb_root = root()
+    profile = load_taste_profile(kb_root)
+    for candidate in candidates:
+        if (candidate.get("plot_type") or candidate.get("primary_plot_type")) != plot_type:
+            continue
+        assessment = quality_assessment(candidate, min_quality=args.min_quality)
+        if not assessment["passes"]:
+            low_quality_count += 1
+            continue
+        visual_assessment = visual_matrix_assessment(kb_root, candidate, plot_type, mode=args.visual_filter)
+        if not visual_assessment["passes"]:
+            visual_filtered_count += 1
+            continue
+        relevance, reasons = candidate_relevance(candidate, intent)
+        taste_boost, taste_reasons = score_candidate_with_taste(kb_root, candidate, profile, enable_visual=False)
+        retrieval_score = float(candidate.get("quality_score") or 0) + relevance + taste_boost
+        top_candidates.append(
+            {
+                "candidate_id": candidate.get("stable_candidate_id") or candidate.get("candidate_id"),
+                "plot_type": candidate.get("plot_type"),
+                "quality_score": candidate.get("quality_score"),
+                "taste_score": taste_boost,
+                "taste_reasons": taste_reasons,
+                "retrieval_score": round(retrieval_score, 3),
+                "relevance_reasons": reasons,
+                "preview_path": candidate.get("preview_path") or candidate.get("preview_path_rel"),
+                "source_repo": candidate.get("source_repo") or candidate.get("repo"),
+                "summary": candidate.get("why_suggested") or candidate.get("summary"),
+                "visual_assessment": visual_assessment,
+            }
+        )
+    top_candidates.sort(key=lambda item: (-(float(item.get("retrieval_score") or 0)), item.get("candidate_id") or ""))
     payload = {
-        "resolved": {"plot_type": plot_type},
+        "taste_generation": int(profile.get("generation", 1)),
+        "living_style_guide": str(living_style_guide_file(kb_root)),
+        "resolved": {"plot_type": plot_type, "facets": intent.get("facets", {})},
+        "plot_type_candidates": intent.get("plot_type_candidates", []),
         "available_candidates": counts.get(plot_type, 0),
+        "low_quality_filtered": low_quality_count,
+        "visual_filtered": visual_filtered_count,
+        "min_quality": args.min_quality,
+        "visual_filter": args.visual_filter,
         "selectable_by_plot_type": counts,
+        "top_candidates": top_candidates[: max(0, args.limit)],
     }
     if args.json:
         print(json.dumps(payload, indent=2, ensure_ascii=True))
     else:
         print(f"resolved plot_type: {plot_type}")
+        if intent.get("facets"):
+            print(f"resolved facets: {json.dumps(intent.get('facets'), ensure_ascii=True)}")
         print(f"available candidates: {payload['available_candidates']}")
+        print(f"low-quality filtered at min_quality {args.min_quality:g}: {low_quality_count}")
+        print(f"visual filtered: {visual_filtered_count}")
+        if top_candidates:
+            print("top candidates:")
+            for item in top_candidates[: max(0, args.limit)]:
+                print(
+                    f"  {item['candidate_id']}: retrieval={item['retrieval_score']} "
+                    f"quality={item.get('quality_score')} source={item.get('source_repo')}"
+                )
     return 0
 
 
@@ -459,6 +623,8 @@ def command_gallery(args: argparse.Namespace) -> int:
         session_id=args.session_id or "",
         strategy=args.strategy,
         seed=args.seed,
+        min_quality=args.min_quality,
+        visual_filter=args.visual_filter,
     )
     print(f"session: {session['session_id']}")
     print(f"candidates: {len(session.get('candidates', []))}")
@@ -478,6 +644,8 @@ def command_first_run(args: argparse.Namespace) -> int:
         session_id=args.session_id or "",
         strategy=args.strategy,
         seed=args.seed,
+        min_quality=args.min_quality,
+        visual_filter=args.visual_filter,
     )
     url_host = "127.0.0.1" if args.host in {"0.0.0.0", "::"} else args.host
     url = f"http://{url_host}:{args.port}/"
@@ -541,9 +709,12 @@ def command_prefer(args: argparse.Namespace) -> int:
         ("global_clear", flatten_ids(args.global_clear)),
     ]
     updated = None
-    for action, ids in actions:
-        if not ids:
-            continue
+    active_actions = [(action, ids) for action, ids in actions if ids]
+    if not active_actions:
+        raise SystemExit("No preference action supplied.")
+    updated = None
+    for idx, (action, ids) in enumerate(active_actions):
+        is_last = idx == len(active_actions) - 1
         updated = update_preference(
             kb_root,
             session_json,
@@ -551,13 +722,62 @@ def command_prefer(args: argparse.Namespace) -> int:
                 "session": str(session_json),
                 "candidate_ids": ids,
                 "action": action,
+                "tags": args.tags if is_last else [],
+                "note": args.note if is_last else "",
             },
         )
-    if updated is None:
-        raise SystemExit("No preference action supplied.")
+    evo = updated.get("evolution", {})
     print(f"session: {updated.get('session_id')}")
     print(f"preferences: {session_json.parent / 'preferences.json'}")
+    print(f"taste_generation: Gen {evo.get('generation', 1)} ({evo.get('living_style_guide_path', '')})")
     print(json.dumps(updated.get("status_counts", {}), indent=2, ensure_ascii=True))
+    return 0
+
+
+def command_evolve(args: argparse.Namespace) -> int:
+    kb_root = root()
+    summary = evolve_profile(kb_root, bump_generation=args.bump)
+    if args.json:
+        print(json.dumps(summary, indent=2, ensure_ascii=True))
+    else:
+        print(f"Taste Memory Generation: Gen {summary['generation']}")
+        print(f"Profile dir: {summary['profile_dir']}")
+        print(f"Living style guide: {summary['living_style_guide_path']}")
+        stats = summary.get("stats", {})
+        print(
+            f"Signals: likes={stats.get('total_likes', 0)} selects={stats.get('total_selects', 0)} "
+            f"rejects={stats.get('total_rejects', 0)} approved={stats.get('approved_figures', 0)} "
+            f"anti_patterns={len(summary.get('anti_patterns', []))}"
+        )
+        if summary.get("top_sources"):
+            print("Top preferred sources:")
+            for item in summary["top_sources"]:
+                print(f"  + {item['source']} ({item['weight']:+.2f})")
+        if summary.get("anti_patterns"):
+            print("Active anti-patterns:")
+            for item in summary["anti_patterns"][:8]:
+                print(f"  - [{item.get('plot_type', 'all')}] {item['rule']} (x{item.get('count', 1)})")
+    return 0
+
+
+def command_feedback(args: argparse.Namespace) -> int:
+    kb_root = root()
+    result = record_figure_feedback(
+        kb_root,
+        figure_path=args.figure,
+        verdict=args.verdict,
+        plot_type=args.plot_type,
+        reason=args.reason,
+        tags=args.tags,
+        code_path=args.code,
+    )
+    if args.json:
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+    else:
+        print(f"Recorded figure {result['verdict']} -> Gen {result['generation']}")
+        if result.get("anchor"):
+            print(f"Saved personal gold anchor: {result['anchor']['anchor_id']} -> {result['anchor']['figure_path']}")
+        print(f"Updated living style guide: {result['living_style_guide']}")
     return 0
 
 
@@ -584,6 +804,8 @@ def command_setup(args: argparse.Namespace) -> int:
         cmd.extend(["--manifest-url", args.manifest_url])
     if args.manifest:
         cmd.extend(["--manifest", args.manifest])
+    if getattr(args, "mirror", ""):
+        cmd.extend(["--mirror", args.mirror])
     if args.dry_run:
         cmd.append("--dry-run")
     if args.force:
@@ -612,6 +834,10 @@ def main() -> int:
         return command_prefer(args)
     if args.command == "bundle":
         return command_bundle(args)
+    if args.command == "evolve":
+        return command_evolve(args)
+    if args.command == "feedback":
+        return command_feedback(args)
     if args.command == "setup":
         return command_setup(args)
     if args.command == "assets":

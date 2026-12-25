@@ -5,251 +5,189 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
+[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-2563eb.svg)](docs/releases/v0.2.0.md)
 [![Full KB](https://img.shields.io/badge/full--public-16k%2B%20references-0f766e.svg)](docs/REMOTE_FULL_VALIDATION.md)
+[![Live Showcase](https://img.shields.io/badge/Live%20Showcase-GitHub%20Pages-111827.svg)](https://dsadd4.github.io/AgentFigureGallery/)
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-dataset-ffcc00.svg)](https://huggingface.co/datasets/dsadd4/AgentFigureGallery)
 
-**AgentFigureGallery 以 Nature 及其子刊的精美科研图表为主要参考，汇集相关优质开源项目的绘图代码，为你和你的 AI 智能体提供科研绘图的视觉模板与代码参考。**
+**面向科研绘图智能体的「个人审美自进化记忆系统」。**  
+AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考，汇集 **16,341 个公开视觉候选与优质开源绘图代码**，并能够持续学习你的个人视觉偏好与退回意见，让 **Claude Code、Codex、Cursor、Antigravity、Gemini CLI、OpenCode、Windsurf** 越画越懂你。
 
-完整公开参考池收录 **16,341 个视觉候选，覆盖 10 类常见科研图形**（见[规模统计](docs/REMOTE_FULL_VALIDATION.md#candidate-counts)）。你可以从中挑选喜欢的配色、布局和表达方式，让 Codex、Claude Code、Cursor 等代码智能体结合可用的源码，将这些参考应用到自己的数据与绘图任务中。
+> 本页为简体中文入口；英文 [README.md](README.md) 为默认主文档。
 
-> 本页是简体中文用户入口；英文 [README.md](README.md) 是默认 GitHub 文档。命令、路径、issue 链接和代码块应与英文版保持一致；贡献和维护者文档暂以英文为准。
+![Gen 0 到 Gen 3 个人审美自进化效果对比](docs/assets/showcase_evolution_hero.png)
 
-**推荐：一行安装 Codex 技能：**
+> *同一份纯合成单细胞 + 空间免疫数据的三代演进对比：从 `Gen 0` 默认 Prompt 粗糙直出 → `Gen 1` 首次参考引导 → `Gen 3` 经过 3 轮个人偏好自进化后的顶刊级多面板主图。[查看完整高清 Gen 3 成品与一键复现脚本 →](examples/self_evolution_showcase/README.md)*
+
+<details>
+<summary><strong>点击展开查看完整高清 Gen 3 顶刊多面板示范样本（100% 合成数据，可一键复现）</strong></summary>
+
+![Gen 3 顶刊级多面板成品图](docs/assets/showcase_gen3_nature_plate.png)
+
+</details>
+
+---
+
+## 为什么主打「个人偏好自进化」？
+
+静态 Prompt 每次画出来的图都在原地踏步。AgentFigureGallery 打通了**四层不停运转的自进化闭环**，让你画得越多、Agent 越懂你的顶刊审美：
+
+```text
+1. 多轴检索 + 视觉滤噪   ──▶  从 16,341 张公开参考中按图型/质量/视觉过滤筛掉噪点
+2. 点赞 / 点踩 + 轻标签  ──▶  在线学习源仓库、facet 与 Pillow 视觉特征权重，举一反三重排未见候选
+3. 蒸馏「活的审美宪法」   ──▶  自动更新 ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md (Gen N)
+4. 成品验收反哺闭环      ──▶  approve 入「个人金库」 | revise 锁入「永久雷区」(Gen +1)
+```
+
+- **真正举一反三**：你点赞几张低饱和度、高信息密度的图后，系统自动抽取视觉指纹与元数据特征，把剩下 16,000+ 张**从未见过**的同品味高质图顶到前面。
+- **独立记忆、升级永不冲突**：个人进化记忆全部落在用户主目录 `~/.agentfiguregallery/`，跨所有论文项目共享，`git pull` 更新代码永不覆盖你的审美沉淀。
+- **记住你退回过的每一种画法**：每次勾选负向标签或执行 `feedback --verdict revise`，都会永久写入 `Enforced Anti-Patterns`，下次画图绝不再犯同一个错。
+
+---
+
+## 一行快速安装（自动适配 7 大主流 Coding Agent）
+
+一条命令自动克隆/更新仓库、配置虚拟环境，并自动探测安装本机已有的 Coding Agent 技能（支持 **Codex、Claude Code、Cursor、Antigravity、Gemini CLI、OpenCode、Windsurf**）：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | bash
 ```
 
-这条命令会把仓库克隆或更新到 `$HOME/AgentFigureGallery`，创建 Python 虚拟环境，安装软件包，并安装 Codex 技能封装。使用脚本安装后，请通过 `~/AgentFigureGallery/.venv/bin/agentfiguregallery` 运行命令行工具，或先激活虚拟环境：
+也可以显式指定要安装的 Agent：
 
 ```bash
-source ~/AgentFigureGallery/.venv/bin/activate
+curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="claude-code codex cursor antigravity" bash
 ```
-
-如果你想用可编辑模式手动安装，见 [手动安装](#手动安装)。
-
-![AgentFigureGallery dynamic demo](docs/assets/agentfiguregallery-demo.gif)
-
-```text
-agent query -> browser gallery -> human like/reject/select -> reference bundle -> plotting code
-```
-
-流程是：智能体先查询视觉参考，浏览器图库展示候选图，用户选择偏好的例子，AgentFigureGallery 导出参考包，最后由智能体据此完成绘图任务。
-
-![AgentFigureGallery 各图形类型候选数量](docs/assets/agentfiguregallery-scale-overview.png)
-
-## 快速入口
 
 | 目标 | 命令或链接 |
 | --- | --- |
-| 安装后完成第一次本地运行 | `~/AgentFigureGallery/.venv/bin/agentfiguregallery first-run --open` |
-| 一键安装 Codex 技能 | <code>curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh &#124; bash</code> |
+| 3 分钟跑通首次本地体验 | `~/AgentFigureGallery/.venv/bin/agentfiguregallery first-run --open` |
+| 自动为本机所有 Agent 装技能 | `agentfiguregallery install-skill --target all` |
 | 通过 Awesome Skills 安装 | `npx add-skill Dsadd4/AgentFigureGallery` |
-| 安装前先看脚本会做什么 | [安装可信说明](docs/TRUST_AND_INSTALL.md) |
-| 打开 Hugging Face 展示页 | [AgentFigureGallery Space](https://huggingface.co/spaces/dsadd4/AgentFigureGallery) |
-| 贡献参考图包 | [Community Packs](docs/COMMUNITY_PACKS.md) |
+| 查看当前进化的「活的审美宪法」 | `agentfiguregallery evolve` |
+| 零安装在线主页展示 | [GitHub Pages（国内直连）](https://dsadd4.github.io/AgentFigureGallery/) · [Hugging Face Space](https://huggingface.co/spaces/dsadd4/AgentFigureGallery) |
+| 安装前审计脚本行为 | [信任与安装说明](docs/TRUST_AND_INSTALL.md) |
+
+---
 
 ## 手动安装
 
 ```bash
 git clone https://github.com/Dsadd4/AgentFigureGallery.git
 cd AgentFigureGallery
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
 agentfiguregallery doctor
-agentfiguregallery install-skill --target codex
+agentfiguregallery install-skill --target all
 ```
 
-默认安装适合冒烟测试和小型内置参考包。要使用完整的 16k+ 公开参考池，请运行下面的 setup 命令。
+默认安装自带精选 `minimal` 参考包，立即可体验全流程；如需解锁完整的 **16,341 个公开视觉候选池**，执行下方配置命令。
 
-## 完整公开参考池
-
-从 Hugging Face 安装完整 `full-public` 包：
+## 下载完整 16k+ 公开参考池（支持断点续传与国内回退）
 
 ```bash
 agentfiguregallery setup --pack full-public --manifest-url https://huggingface.co/datasets/dsadd4/AgentFigureGallery/resolve/main/resource_manifest.json
 ```
 
-如果 Hugging Face 无法访问，可以使用 GitHub API 备用清单：
+**国内 / 受限网络一键回退**（内置下载速率进度条、断点续传与 GitHub Release API 自动回退）：
 
 ```bash
-agentfiguregallery setup --pack full-public --manifest manifests/resource_manifest.github-api.json
+agentfiguregallery setup --pack full-public --mirror github-api
 ```
 
-也可以在脚本安装时直接下载完整参考池：
+也可以在首次引导安装时一并拉取全量包：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_INSTALL_FULL_PUBLIC=1 bash
 ```
 
-## 浏览器图库流程
+![AgentFigureGallery 各图型候选规模总览](docs/assets/agentfiguregallery-scale-overview.png)
 
-创建一次参考会话并打开浏览器图库：
+---
+
+## 自进化工作流
+
+### 1. 在浏览器图库中筛选并教会系统你的审美
 
 ```bash
-agentfiguregallery gallery --plot-type embedding_plot --limit 50 --serve
-# 然后打开 http://127.0.0.1:8765/
+agentfiguregallery gallery --plot-type embedding_plot --min-quality 40 --visual-filter balanced --limit 50 --serve
+# 浏览器打开 http://127.0.0.1:8765/
 ```
 
-命令会在启动本地服务前打印 `session` id。打开浏览器后，你可以把候选参考图标记为喜欢、不喜欢或选中；这些偏好会被后续会话复用。
+![AgentFigureGallery 动态演示](docs/assets/agentfiguregallery-demo.gif)
 
-选中参考图后，导出给代码智能体使用的参考包：
+在浏览器界面中：
+- 点选 **Like / Select / Reject / G Like / G Reject**，并可顺手点选左侧一键理由标签（`+ Clean palette`、`+ High density`、`+ Zoom detail`、`- Harsh colors`、`- Label overlap`、`- Heavy grid`）。
+- 顶部 **Evolution Bar (`Gen N`)** 实时展示已学习偏好数、禁忌规则数和个人金库数，点 **Living Style Guide** 随时查看当前蒸馏出的规则文档。
+- 每张候选卡片直接显示 **Taste Score** 匹配徽章，透明解释推荐理由。
+
+### 2. 导出进化后的参考包给 Coding Agent
 
 ```bash
 agentfiguregallery bundle --session <session_id>
 ```
 
-参考包会写入：
+导出 `outputs/reference_sessions/<session_id>/export_bundle/reference_bundle.json`，自动关联你的 `~/.agentfiguregallery/LIVING_STYLE_GUIDE.md`、禁忌清单与个人验收金库。
+
+### 3. 画完图后反哺闭环，让它持续进化
+
+Agent 画完图后，把你的验收结果喂回系统，驱动下一代进化（`Gen +1`）：
+
+```bash
+# 这张成品很满意？连同绘图代码自动收入「个人金库」，未来同类图最高优先参考：
+agentfiguregallery feedback --figure fig1.png --verdict approve --plot-type multi_panel_figure --code plot_fig1.py --reason "层次清晰、放大嵌套克制干净"
+
+# 不满意被退回？把踩雷原因永久锁进「禁忌清单」，下次绝不再犯：
+agentfiguregallery feedback --figure fig1_draft.png --verdict revise --plot-type multi_panel_figure --tags label_overlap too_sparse --reason "不要把标签压在密集散点上，也不要留大片空白"
+```
+
+### 个人进化记忆存放在哪里？
+
+全部独立存放在你的用户主目录 **`~/.agentfiguregallery/`**（需要多课题组隔离时可通过环境变量 `AFG_PROFILE_DIR` 覆盖；旧版 `data/reference_global_preferences.json` 会自动无损单向迁移）：
 
 ```text
-outputs/reference_sessions/<session_id>/export_bundle/reference_bundle.json
+~/.agentfiguregallery/
+├── preferences.json         # 跨会话的点赞、点踩与理由标签记录
+├── taste_profile.json       # 在线学习出的源库、facet 与视觉指纹权重
+├── LIVING_STYLE_GUIDE.md    # 自动蒸馏的 Gen N 活的绘图宪法（Agent 画图前必读）
+└── approved_gallery/        # 你亲手 approve 的顶刊成品与源码金库
 ```
 
-之后如果只想重新打开已有前端、不重新生成候选参考，运行：
+---
+
+## 支持的 Coding Agent 一览
 
 ```bash
-agentfiguregallery serve --host 127.0.0.1 --port 8765
+agentfiguregallery install-skill --target all            # 自动检测并批量安装
+agentfiguregallery install-skill --target claude-code    # ~/.claude/skills
+agentfiguregallery install-skill --target codex          # ~/.codex/skills
+agentfiguregallery install-skill --target cursor         # ~/.cursor/skills
+agentfiguregallery install-skill --target antigravity    # ~/.gemini/config/skills
+agentfiguregallery install-skill --target gemini-cli     # ~/.gemini/skills
+agentfiguregallery install-skill --target opencode       # ~/.config/opencode/skills
+agentfiguregallery install-skill --target windsurf       # ~/.codeium/windsurf/skills
+agentfiguregallery install-cursor-rule --project /path/to/your-project
 ```
 
-## 验证 Codex 技能
-
-安装 Codex 技能后，Codex 可以发现本地的 AgentFigureGallery 技能。
-
-![Codex discovered Agent Figure Gallery](examples/plot_type_examples/screenshots/codex-skill-discovered.png)
-
-然后让你的代码智能体按图形类型执行一次冒烟测试：
+安装完成后直接对你的 Agent 说：
 
 ```text
-Use AgentFigureGallery to test your installed plotting skill. Generate one Nature-style example for each supported plot type, then export PNG/PDF/SVG and a combined preview.
+读取 agent-figure-gallery skill 以及我的 ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md，先通过 AgentFigureGallery 检索并对齐视觉风格，再编写科研绘图代码。
 ```
 
-结果应当类似这样：每种支持的图形类型都有一个 Nature 风格示例图。
+---
 
-![AgentFigureGallery plot-type smoke examples](examples/plot_type_examples/figures/agentfiguregallery_plot_type_examples_preview.png)
+## 全图型冒烟示例
 
-可运行脚本、源数据和 PNG/PDF/SVG 输出见 `examples/plot_type_examples/`。
+![AgentFigureGallery 10 类图型示例预览](examples/plot_type_examples/figures/agentfiguregallery_plot_type_examples_preview.png)
 
-## 给代码智能体使用
+端到端可运行示例：
+- **[自进化三代演进样本（Gen 0 → Gen 3）](examples/self_evolution_showcase/README.md)**
+- [从参考包生成嵌入图示例](examples/generated_embedding_plot/README.md)
+- [Before / After 基准对照](examples/before_after_benchmark/README.md)
+- [10 类图型冒烟脚本与输出](examples/plot_type_examples/)
 
-`pip install -e .` 完成后，可以这样告诉 Codex、Claude Code、Cursor 或其他代码智能体：
+## 扩展图库与社区包
 
-```text
-Read skills/agent-figure-gallery/SKILL.md, then use AgentFigureGallery before writing publication figure code.
-```
-
-你可以一次安装多个个人技能封装：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="codex claude-code cursor" bash
-```
-
-Cursor 项目规则需要项目路径，所以要显式传入：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="cursor" AFG_CURSOR_PROJECT=/path/to/your-cursor-project bash
-```
-
-也可以手动安装各个封装：
-
-```bash
-agentfiguregallery install-skill --target codex
-agentfiguregallery install-skill --target claude-code
-agentfiguregallery install-skill --target cursor
-agentfiguregallery install-cursor-rule --project /path/to/your-cursor-project
-```
-
-Codex 会安装到 `~/.codex/skills`，Claude Code 会安装到 `~/.claude/skills`，Cursor 兼容技能会写入 `~/.cursor/skills`，Cursor 项目规则（Project Rules）会写入 `.cursor/rules/agent-figure-gallery.mdc`。更多信息见 `docs/AGENT_QUICKSTART.md` 和 `examples/agent_prompt.md`。
-
-端到端示例：
-
-- `examples/end_to_end_embedding.md`
-- `examples/generated_embedding_plot/README.md`
-- `examples/before_after_benchmark/README.md`
-
-## Dynamic Gallery
-
-浏览器图库可以按图形类型浏览候选参考图，排除不合适的参考，保存某一类图形的偏好，并把选中的例子导出给智能体。安装 `full-public` 包后，图库可以使用 16,341 个公开视觉候选图，覆盖常见科学图形类型。
-
-```bash
-agentfiguregallery query --task "Nature-style embedding map for cell atlas"
-agentfiguregallery gallery --plot-type embedding_plot --limit 100 --serve
-```
-
-## 扩展你的 Gallery
-
-AgentFigureGallery 安装后可以继续扩展。你可以让智能体遵循扩展指南，也可以自己添加一个小型本地参考包，然后在浏览器图库中检查新增候选参考图。
-
-下面这段英文提示可以直接复制给智能体：
-
-```text
-Read ExtendAgent/README.md, then expand AgentFigureGallery for <plot type or style>. Discover high-quality public scientific plotting sources, render every useful reference as a visible preview, preserve stable candidate IDs and source license metadata, rebuild the candidate index, and report candidate counts plus private-path scan results.
-```
-
-手动扩展时，最重要的规则是：
-
-1. 只添加带有可见 preview PNG 的参考。
-2. 保留稳定的 `candidate_id`、`plot_type`、预览路径、来源元数据，以及可用的许可证说明。
-3. 不要把大型预览包、原始上游仓库、私有路径或 token 放进 Git。
-
-完整扩展规范和质量门槛见 `ExtendAgent/README.md`。
-
-## 社区包
-
-社区包是用户贡献可复用绘图参考的公开渠道。基础 `full-public` 包仍是 Dsadd4 维护的 16k+ 标准参考池；社区贡献会先进入 `community_pool/`，审核通过后定期发布为可安装的资源包。
-
-贡献路线：
-
-- 打开 Community Pack issue，提出公开来源、图形类型或资源包想法。
-- 按文档结构在 `community_pool/packs/<pack_name>/` 下提交 PR。
-- 不要把大文件资产放进 Git；审核通过的资源包会通过资源清单分发。
-
-社区发布清单发布后，用户可以选择性安装社区包：
-
-```bash
-agentfiguregallery setup --pack community-latest --manifest-url <community_resource_manifest_url>
-agentfiguregallery gallery --plot-type embedding_plot --limit 50 --serve
-```
-
-贡献规则、结构示例、审核门槛和安装模式见 `docs/COMMUNITY_PACKS.md` 与 `community_pool/README.md`。
-
-## 项目包含什么
-
-- 覆盖 10 种科学图形类型的 16,341 个 full-public 视觉候选图。
-- 浏览器图库反馈，用于保存个人或实验室图形偏好。
-- 一个小型精选最小参考包，可用于快速冒烟测试。
-- 配备 Codex 的按图形类型冒烟测试示例，包含 PNG/PDF/SVG 输出。
-- 后端命令行工具、浏览器图库、Codex 技能封装和智能体扩展指南。
-- 稳定的候选图 ID、已保存的偏好，以及用于智能体交接的导出包。
-- 用户提交绘图参考的社区包路径，以及周期性资源包发布模式。
-
-## Roadmap
-
-- [Curated Cell and Science style reference packs](https://github.com/Dsadd4/AgentFigureGallery/issues/3)
-- [Faster full-public mirror for China and restricted networks](https://github.com/Dsadd4/AgentFigureGallery/issues/4)
-
-已完成：
-
-- [One-command Codex skill install](https://github.com/Dsadd4/AgentFigureGallery/issues/1)
-- [Generated embedding plot from a reference bundle](examples/generated_embedding_plot/README.md)
-- [Before/after benchmark: prompt-only vs reference-guided plotting](examples/before_after_benchmark/README.md)
-
-## Docs
-
-用户文档：
-
-- `docs/AGENT_QUICKSTART.md`：给代码智能体的最小使用说明。
-- `docs/COMMUNITY_PACKS.md`：社区贡献规则和发布模式。
-- `community_pool/`：社区包暂存区和结构示例。
-- `ExtendAgent/`：用于扩展图库的智能体指令。
-- `docs/REMOTE_FULL_VALIDATION.md`：首次远端 full-public 验证和当前镜像速度说明。
-
-维护者文档：
-
-- `docs/DISCOVERY_PLAYBOOK.md`：发布和 star 增长检查清单。
-- `docs/releases/v0.1.0.md`：首次公开 release notes。
-- `docs/HF_SYNC.md`：Hugging Face dataset card 和资源同步命令。
-- `docs/PYPI_RELEASE.md`：Python package 发布路径。
-- `docs/HF_DATASET_CARD.md`：Hugging Face dataset card draft。
-- `docs/LAUNCH.md`：公开发布文案和渠道。
-- `docs/FULL_KB_DISTRIBUTION.md`：公开资源包分发策略。
+如需继续扩充个人或团队专属图库，见 `ExtendAgent/README.md`、`docs/COMMUNITY_PACKS.md` 与 `docs/TAXONOMY_AND_QUALITY.md`。

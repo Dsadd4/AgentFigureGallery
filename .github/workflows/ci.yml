@@ -15,20 +15,33 @@ jobs:
           python-version: "3.11"
       - name: Install package
         run: python -m pip install -e .
-      - name: Compile Python
+      - name: Compile Python & shell syntax
         run: |
           python -m py_compile agentfiguregallery/*.py scripts/*.py
           bash -n scripts/install.sh
       - name: Private path scan
         run: python scripts/check_private_paths.py
-      - name: CLI smoke test
+      - name: CLI & Self-Evolution smoke test
+        env:
+          AFG_PROFILE_DIR: /tmp/afg-ci-profile
         run: |
           agentfiguregallery doctor
-          agentfiguregallery install-skill --target codex --dest /tmp/afg-skills-test
-          agentfiguregallery install-skill --target claude-code --dest /tmp/afg-claude-skills-test
-          agentfiguregallery install-skill --target cursor --dest /tmp/afg-cursor-skills-test
+          agentfiguregallery install-skill --target codex --dest /tmp/afg-codex-skills
+          agentfiguregallery install-skill --target claude-code --dest /tmp/afg-claude-skills
+          agentfiguregallery install-skill --target cursor --dest /tmp/afg-cursor-skills
+          agentfiguregallery install-skill --target antigravity --dest /tmp/afg-agy-skills
+          agentfiguregallery install-skill --target gemini-cli --dest /tmp/afg-gemini-skills
+          agentfiguregallery install-skill --target opencode --dest /tmp/afg-opencode-skills
+          agentfiguregallery install-skill --target windsurf --dest /tmp/afg-windsurf-skills
           agentfiguregallery install-cursor-rule --project /tmp/afg-cursor-project-test --force
           agentfiguregallery query --plot-type embedding_plot --json
-          agentfiguregallery gallery --plot-type embedding_plot --limit 3 --strategy top --session-id ci_embedding_smoke
-          agentfiguregallery prefer --session ci_embedding_smoke --like E01 --select E02
-          agentfiguregallery bundle --session ci_embedding_smoke
+          agentfiguregallery gallery --plot-type embedding_plot --limit 4 --strategy top --session-id ci_embedding_smoke
+          agentfiguregallery prefer --session ci_embedding_smoke --like E01 --select E02 --tags clean_palette zoom_detail
+          agentfiguregallery prefer --session ci_embedding_smoke --global-reject E03 --tags harsh_colors --note "No harsh default colors"
+          agentfiguregallery evolve --json
+          agentfiguregallery feedback --figure examples/plot_type_examples/figures/embedding_plot_example.png --verdict approve --plot-type embedding_plot --reason "CI smoke anchor"
+          agentfiguregallery feedback --figure examples/plot_type_examples/figures/bar_chart_example.png --verdict revise --plot-type bar_chart --reason "CI smoke anti-pattern"
+          agentfiguregallery bundle --session ci_embedding_smoke --json
+          python scripts/download_assets.py --pack full-public --mirror github-api --dry-run
+          test -f /tmp/afg-ci-profile/LIVING_STYLE_GUIDE.md
+          test -f /tmp/afg-ci-profile/taste_profile.json

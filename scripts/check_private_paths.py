@@ -4,39 +4,71 @@
 from __future__ import annotations
 
 import argparse
+import subprocess
 from pathlib import Path
 
 
 DEFAULT_PATTERNS = [
+    "/Users/",
     "massspec",
     "MSagent",
     "personalhpc",
     "personalhpcgpu",
     "aimslight",
     "yifanl/",
+    "yifanliscn",
+    "Light_ultra",
+    "UltraMS",
+    "Nature_Main_Figures_Atlas",
+    "HP P900",
 ]
 
 DEFAULT_SKIP_DIRS = {
     ".git",
     ".venv",
+    ".agentfiguregallery",
     "__pycache__",
     "outputs",
     "scripts",
     "agentfiguregallery",
     "docs",
     "ExtendAgent",
+    "maintenance_records",
     "assets/releases",
     "assets/packs/full-private",
 }
 
 
+def _git_ignored_set(root: Path, rel_paths: list[str]) -> set[str]:
+    if not (root / ".git").exists() or not rel_paths:
+        return set()
+    try:
+        proc = subprocess.run(
+            ["git", "check-ignore", "--stdin"],
+            input="\n".join(rel_paths),
+            text=True,
+            capture_output=True,
+            cwd=root,
+            check=False,
+        )
+        return {line.strip() for line in proc.stdout.splitlines() if line.strip()}
+    except Exception:
+        return set()
+
+
 def iter_files(root: Path, skip_dirs: set[str]):
+    candidates: list[tuple[str, Path]] = []
     for path in root.rglob("*"):
         if not path.is_file():
             continue
         rel = path.relative_to(root).as_posix()
         rel_parts = set(path.relative_to(root).parts)
         if any(skip in rel_parts or rel == skip or rel.startswith(skip + "/") for skip in skip_dirs):
+            continue
+        candidates.append((rel, path))
+    ignored = _git_ignored_set(root, [rel for rel, _ in candidates])
+    for rel, path in candidates:
+        if rel in ignored:
             continue
         yield path
 

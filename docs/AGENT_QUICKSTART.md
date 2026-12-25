@@ -58,19 +58,28 @@ outputs/reference_sessions/<session_id>/export_bundle/reference_bundle.json
 ## Agent Skill Install
 
 ```bash
+agentfiguregallery install-skill --target all
 agentfiguregallery install-skill --target codex
 agentfiguregallery install-skill --target claude-code
 agentfiguregallery install-skill --target cursor
-agentfiguregallery install-cursor-rule --project /path/to/your-cursor-project
+agentfiguregallery install-skill --target antigravity
+agentfiguregallery install-skill --target gemini-cli
+agentfiguregallery install-skill --target opencode
+agentfiguregallery install-skill --target windsurf
+agentfiguregallery install-cursor-rule --project /path/to/your-project
 ```
 
-This copies only the lightweight skill wrapper into the target agent's personal skill directory. The visual KB stays in the AgentFigureGallery clone and is located through `AGENT_FIGURE_GALLERY_ROOT`.
+This copies only the lightweight skill wrapper into the target agent's personal skill directory. The visual KB stays in the AgentFigureGallery clone (`AGENT_FIGURE_GALLERY_ROOT`) and your evolving personal taste memory lives in `~/.agentfiguregallery/`.
 
 Default personal locations:
 
 - Codex: `~/.codex/skills/agent-figure-gallery`
 - Claude Code: `~/.claude/skills/agent-figure-gallery`
-- Cursor-compatible: `~/.cursor/skills/agent-figure-gallery`
+- Cursor: `~/.cursor/skills/agent-figure-gallery`
+- Antigravity: `~/.gemini/config/skills/agent-figure-gallery`
+- Gemini CLI: `~/.gemini/skills/agent-figure-gallery`
+- OpenCode: `~/.config/opencode/skills/agent-figure-gallery`
+- Windsurf: `~/.codeium/windsurf/skills/agent-figure-gallery`
 - Cursor Project Rule: `.cursor/rules/agent-figure-gallery.mdc` in the target project
 
 Project-local install is also available:

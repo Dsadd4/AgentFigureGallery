@@ -32,6 +32,7 @@ def main() -> int:
     parser.add_argument("--pack", default="public-preview", help="Pack name in the resource manifest.")
     parser.add_argument("--manifest", type=Path, default=ROOT / "manifests" / "resource_manifest.json")
     parser.add_argument("--manifest-url", help="Remote resource manifest URL.")
+    parser.add_argument("--mirror", default="", help="Optional mirror base URL or 'github-api' fallback.")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--force", action="store_true")
@@ -50,6 +51,8 @@ def main() -> int:
         cmd.extend(["--manifest-url", args.manifest_url])
     else:
         cmd.extend(["--manifest", str(args.manifest)])
+    if args.mirror:
+        cmd.extend(["--mirror", args.mirror])
     if args.dry_run:
         cmd.append("--dry-run")
     if args.force:
