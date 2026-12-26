@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [
-  {name = "AgentFigureGallery contributors"}
+  {name = "Yifan Li (Dsadd4)"}
 ]
 dependencies = [
   "Pillow>=10",

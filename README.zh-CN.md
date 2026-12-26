@@ -15,14 +15,14 @@ AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考
 
 > 本页为简体中文入口；英文 [README.md](README.md) 为默认主文档。
 
-![Gen 0 到 Gen 3 个人审美自进化效果对比](docs/assets/showcase_evolution_hero.png)
+![初始直出到第 3 轮审美进化效果对比](docs/assets/showcase_evolution_hero.png)
 
-> *同一份纯合成单细胞 + 空间免疫数据的三代演进对比：从 `Gen 0` 默认 Prompt 粗糙直出 → `Gen 1` 首次参考引导 → `Gen 3` 经过 3 轮个人偏好自进化后的顶刊级多面板主图。[查看完整高清 Gen 3 成品与一键复现脚本 →](examples/self_evolution_showcase/README.md)*
+> *同一份纯合成数据历经 3 轮真实偏好迭代对比：从 `初始直出 (Prompt-only)` → `第 1 轮 (参考引导)` → `第 3 轮 (审美进化)`——6 种互不重复的顶刊图型、保留精致圆点轮廓质感、2 处全景放大嵌套与全体样本注释热图。[查看完整高清第 3 轮成品、真实进化日志与一键复现脚本 →](examples/self_evolution_showcase/README.md)*
 
 <details>
-<summary><strong>点击展开查看完整高清 Gen 3 顶刊多面板示范样本（100% 合成数据，可一键复现）</strong></summary>
+<summary><strong>点击展开查看完整高清第 3 轮顶刊多面板示范样本（100% 合成数据，可一键复现）</strong></summary>
 
-![Gen 3 顶刊级多面板成品图](docs/assets/showcase_gen3_nature_plate.png)
+![第 3 轮顶刊级 6 面板成品图](docs/assets/showcase_iter3_nature_plate.png)
 
 </details>
 
@@ -35,8 +35,8 @@ AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考
 ```text
 1. 多轴检索 + 视觉滤噪   ──▶  从 16,341 张公开参考中按图型/质量/视觉过滤筛掉噪点
 2. 点赞 / 点踩 + 轻标签  ──▶  在线学习源仓库、facet 与 Pillow 视觉特征权重，举一反三重排未见候选
-3. 蒸馏「活的审美宪法」   ──▶  自动更新 ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md (Gen N)
-4. 成品验收反哺闭环      ──▶  approve 入「个人金库」 | revise 锁入「永久雷区」(Gen +1)
+3. 蒸馏「活的审美宪法」   ──▶  自动更新 ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md (Iteration N)
+4. 成品验收反哺闭环      ──▶  approve 入「个人金库」 | revise 锁入「永久雷区」(Iteration +1)
 ```
 
 - **真正举一反三**：你点赞几张低饱和度、高信息密度的图后，系统自动抽取视觉指纹与元数据特征，把剩下 16,000+ 张**从未见过**的同品味高质图顶到前面。
@@ -119,7 +119,7 @@ agentfiguregallery gallery --plot-type embedding_plot --min-quality 40 --visual-
 
 在浏览器界面中：
 - 点选 **Like / Select / Reject / G Like / G Reject**，并可顺手点选左侧一键理由标签（`+ Clean palette`、`+ High density`、`+ Zoom detail`、`- Harsh colors`、`- Label overlap`、`- Heavy grid`）。
-- 顶部 **Evolution Bar (`Gen N`)** 实时展示已学习偏好数、禁忌规则数和个人金库数，点 **Living Style Guide** 随时查看当前蒸馏出的规则文档。
+- 顶部 **Evolution Bar (`Iteration N`)** 实时展示已学习偏好数、禁忌规则数和个人金库数，点 **Living Style Guide** 随时查看当前蒸馏出的规则文档。
 - 每张候选卡片直接显示 **Taste Score** 匹配徽章，透明解释推荐理由。
 
 ### 2. 导出进化后的参考包给 Coding Agent
@@ -132,7 +132,7 @@ agentfiguregallery bundle --session <session_id>
 
 ### 3. 画完图后反哺闭环，让它持续进化
 
-Agent 画完图后，把你的验收结果喂回系统，驱动下一代进化（`Gen +1`）：
+Agent 画完图后，把你的验收结果喂回系统，驱动下一轮进化（`Iteration +1`）：
 
 ```bash
 # 这张成品很满意？连同绘图代码自动收入「个人金库」，未来同类图最高优先参考：
@@ -150,7 +150,7 @@ agentfiguregallery feedback --figure fig1_draft.png --verdict revise --plot-type
 ~/.agentfiguregallery/
 ├── preferences.json         # 跨会话的点赞、点踩与理由标签记录
 ├── taste_profile.json       # 在线学习出的源库、facet 与视觉指纹权重
-├── LIVING_STYLE_GUIDE.md    # 自动蒸馏的 Gen N 活的绘图宪法（Agent 画图前必读）
+├── LIVING_STYLE_GUIDE.md    # 自动蒸馏的活的绘图宪法（Agent 画图前必读）
 └── approved_gallery/        # 你亲手 approve 的顶刊成品与源码金库
 ```
 
@@ -183,7 +183,7 @@ agentfiguregallery install-cursor-rule --project /path/to/your-project
 ![AgentFigureGallery 10 类图型示例预览](examples/plot_type_examples/figures/agentfiguregallery_plot_type_examples_preview.png)
 
 端到端可运行示例：
-- **[自进化三代演进样本（Gen 0 → Gen 3）](examples/self_evolution_showcase/README.md)**
+- **[自进化三轮演进样本（初始直出 → 第 3 轮）](examples/self_evolution_showcase/README.md)**
 - [从参考包生成嵌入图示例](examples/generated_embedding_plot/README.md)
 - [Before / After 基准对照](examples/before_after_benchmark/README.md)
 - [10 类图型冒烟脚本与输出](examples/plot_type_examples/)
@@ -191,3 +191,7 @@ agentfiguregallery install-cursor-rule --project /path/to/your-project
 ## 扩展图库与社区包
 
 如需继续扩充个人或团队专属图库，见 `ExtendAgent/README.md`、`docs/COMMUNITY_PACKS.md` 与 `docs/TAXONOMY_AND_QUALITY.md`。
+
+---
+
+作者：**Yifan Li ([Dsadd4](https://github.com/Dsadd4))** · MIT 开源协议。

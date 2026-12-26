@@ -13,14 +13,14 @@
 **Self-evolving visual taste memory for scientific plotting agents.**  
 AgentFigureGallery brings together **16,341 visual figure references** primarily from *Nature* and its sister journals alongside open-source plotting code, learns your personal aesthetic preferences over time, and continuously evolves how **Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, and Windsurf** design publication-ready figures.
 
-![Gen 0 to Gen 3 Self-Evolution Showcase](docs/assets/showcase_evolution_hero.png)
+![Prompt-only to Iteration 3 Self-Evolution Showcase](docs/assets/showcase_evolution_hero.png)
 
-> *Same synthetic single-cell & spatial dataset across 3 generations — from default prompt-only output (`Gen 0`) to reference-guided (`Gen 1`) to a publication-grade multi-panel plate (`Gen 3`) shaped by personal taste memory. [Inspect full-resolution Gen 3 plate & reproducible script →](examples/self_evolution_showcase/README.md)*
+> *Same synthetic dataset across 3 real preference iterations — from `Prompt-only` baseline to `Iteration 1` (reference-guided) to `Iteration 3` (6 distinct chart grammars, zero scatter repetition, 2 zoom insets, and cohort annotated heatmap guided by the evolved `LIVING_STYLE_GUIDE.md`). [Inspect full-resolution plate, real evolution trace & reproducible script →](examples/self_evolution_showcase/README.md)*
 
 <details>
-<summary><strong>Click to inspect the full-resolution Gen 3 multi-panel sample (100% synthetic, reproducible)</strong></summary>
+<summary><strong>Click to inspect the full-resolution Iteration 3 multi-panel showcase (100% synthetic, reproducible)</strong></summary>
 
-![Gen 3 Nature-caliber Multi-Panel Plate](docs/assets/showcase_gen3_nature_plate.png)
+![Iteration 3 Nature-caliber Multi-Panel Plate](docs/assets/showcase_iter3_nature_plate.png)
 
 </details>
 
@@ -33,8 +33,8 @@ Static prompts produce the same generic plots every time. AgentFigureGallery clo
 ```text
 1. Query & Visual Filter   ──▶  Facet + balanced visual filtering over 16,341 public references
 2. Like / Reject + Tags    ──▶  Online learning updates source, facet & Pillow visual-signature weights
-3. Distill Living Guide    ──▶  Auto-writes ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md (Gen N)
-4. Plot & Post-Plot Loop   ──▶  approve -> Personal Gold Gallery  |  revise -> Permanent Anti-Patterns (Gen +1)
+3. Distill Living Guide    ──▶  Auto-writes ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md (Iteration N)
+4. Plot & Post-Plot Loop   ──▶  approve -> Personal Gold Gallery  |  revise -> Permanent Anti-Patterns (Iteration +1)
 ```
 
 - **Generalizes to unseen figures**: Liking low-saturation, high-density references boosts similar unseen candidates across the entire 16k+ pool—not just the exact ID you clicked.
@@ -62,7 +62,7 @@ curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scri
 | First successful local run (3 min) | `~/AgentFigureGallery/.venv/bin/agentfiguregallery first-run --open` |
 | Auto-install for all detected agents | `agentfiguregallery install-skill --target all` |
 | Install via Awesome Skills | `npx add-skill Dsadd4/AgentFigureGallery` |
-| Inspect your Living Style Guide (`Gen N`) | `agentfiguregallery evolve` |
+| Inspect your Living Style Guide | `agentfiguregallery evolve` |
 | Live no-install showcase | [GitHub Pages](https://dsadd4.github.io/AgentFigureGallery/) · [Hugging Face Space](https://huggingface.co/spaces/dsadd4/AgentFigureGallery) |
 | Review installer safety first | [Trust and Install Notes](docs/TRUST_AND_INSTALL.md) |
 
@@ -119,7 +119,7 @@ agentfiguregallery gallery --plot-type embedding_plot --min-quality 40 --visual-
 
 In the browser gallery:
 - Click **Like / Select / Reject / G Like / G Reject**, optionally toggling one-click reason tags (`+ Clean palette`, `+ High density`, `+ Zoom detail`, `- Harsh colors`, `- Label overlap`, `- Heavy grid`).
-- Watch the top **Evolution Bar (`Gen N`)** update in real time and click **Living Style Guide** to inspect the distilled rules your agent will follow.
+- Watch the top **Evolution Bar (`Iteration N`)** update in real time and click **Living Style Guide** to inspect the distilled rules your agent will follow.
 - Every unseen candidate card shows a **Taste Score badge** explaining why it matches your evolving visual preferences.
 
 ### 2. Export Evolved Reference Bundle for Your Agent
@@ -138,7 +138,7 @@ After your coding agent generates a figure, feed your verdict back so the next g
 # Loved the figure? Archive it + its script as a top-priority Personal Gold Anchor:
 agentfiguregallery feedback --figure fig1.png --verdict approve --plot-type multi_panel_figure --code plot_fig1.py --reason "Clean hierarchy and zoom inset"
 
-# Needs revision? Lock the critique into Enforced Anti-Patterns (Gen +1):
+# Needs revision? Lock the critique into Enforced Anti-Patterns (Iteration +1):
 agentfiguregallery feedback --figure fig1_draft.png --verdict revise --plot-type multi_panel_figure --tags label_overlap too_sparse --reason "Do not place cluster labels on top of dense scatter points"
 ```
 
@@ -150,7 +150,7 @@ All learned preferences stay outside the git repository so `git pull` never conf
 ~/.agentfiguregallery/
 ├── preferences.json         # Cross-session likes, rejects, and reason tags
 ├── taste_profile.json       # Online-learned source, facet, library & visual signature weights
-├── LIVING_STYLE_GUIDE.md    # Auto-distilled Gen N rules read by coding agents before plotting
+├── LIVING_STYLE_GUIDE.md    # Auto-distilled rules read by coding agents before plotting
 └── approved_gallery/        # Your approved gold-standard figures & scripts
 ```
 
@@ -187,7 +187,7 @@ Ask your agent to verify the installed skill across all 10 plot types:
 ![AgentFigureGallery plot-type smoke examples](examples/plot_type_examples/figures/agentfiguregallery_plot_type_examples_preview.png)
 
 End-to-end runnable examples:
-- **[Self-Evolution Showcase (Gen 0 → Gen 3)](examples/self_evolution_showcase/README.md)**
+- **[Self-Evolution Showcase (Prompt-only → Iteration 3)](examples/self_evolution_showcase/README.md)**
 - [Generated embedding plot from a reference bundle](examples/generated_embedding_plot/README.md)
 - [Before/after benchmark](examples/before_after_benchmark/README.md)
 - [All 10 plot-type smoke examples](examples/plot_type_examples/)
@@ -205,3 +205,7 @@ AgentFigureGallery can grow after install via `ExtendAgent/README.md` or communi
 - `docs/TRUST_AND_INSTALL.md`: exact installer behavior and uninstall guide.
 - `docs/COMMUNITY_PACKS.md`: community contribution schemas and review gates.
 - `docs/REMOTE_FULL_VALIDATION.md`: 16,341-candidate public pool validation and counts.
+
+---
+
+Maintained by **Yifan Li ([Dsadd4](https://github.com/Dsadd4))** · MIT License.

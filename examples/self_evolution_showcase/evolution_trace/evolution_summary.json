@@ -1,0 +1,77 @@
+{
+  "iteration": 3,
+  "selected_iter1_ids": [
+    "EMB-8B1B15495F",
+    "EMB-4A62DD6AE5"
+  ],
+  "selected_iter2_ids": [
+    "MULTI-1DBA7BB547",
+    "MULTI-8A24BE1FC3"
+  ],
+  "top_sources": [
+    {
+      "source": "YongxinLiu/MicrobiomeStatPlot",
+      "weight": 15.0
+    },
+    {
+      "source": "KULL-Centre/AF2chi",
+      "weight": 14.4
+    },
+    {
+      "source": "berenslab/mini-atlas",
+      "weight": 13.6
+    },
+    {
+      "source": "jump-cellpainting/2024_Chandrasekaran_NatureMethods_CPJUMP1",
+      "weight": 12.8
+    },
+    {
+      "source": "Drawing",
+      "weight": 8.0
+    }
+  ],
+  "anti_patterns": [
+    {
+      "rule": "Avoid harsh default/rainbow color schemes and clashing high-saturation fills.",
+      "plot_type": "embedding_plot",
+      "source": "tag",
+      "count": 1,
+      "updated_at": "2026-12-26T01:22:28.193934+00:00"
+    },
+    {
+      "rule": "Avoid heavy background gridlines, dark bar outlines, and boxed legend frames.",
+      "plot_type": "embedding_plot",
+      "source": "tag",
+      "count": 1,
+      "updated_at": "2026-12-26T01:22:28.193937+00:00"
+    },
+    {
+      "rule": "Avoid heavy background grids and labels colliding with scatter points",
+      "plot_type": "embedding_plot",
+      "source": "note",
+      "count": 1,
+      "updated_at": "2026-12-26T01:22:28.193943+00:00"
+    },
+    {
+      "rule": "Avoid repeating the same chart type across consecutive panels or rows.",
+      "plot_type": "multi_panel_figure",
+      "source": "tag",
+      "count": 1,
+      "updated_at": "2026-12-26T01:22:28.545402+00:00"
+    },
+    {
+      "rule": "Do not repeat scatter plots in panel b right next to panel a; switch panel b to alluvial flow + dot matrix and preserve crisp dot edge definition.",
+      "plot_type": "multi_panel_figure",
+      "source": "feedback",
+      "count": 1,
+      "updated_at": "2026-12-26T01:22:28.545385+00:00"
+    },
+    {
+      "rule": "Never allow text labels, tick labels, or legends to collide with points, lines, or borders.",
+      "plot_type": "embedding_plot",
+      "source": "tag",
+      "count": 1,
+      "updated_at": "2026-12-26T01:22:28.193941+00:00"
+    }
+  ]
+}

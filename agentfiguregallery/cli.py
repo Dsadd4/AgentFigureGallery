@@ -368,7 +368,7 @@ def command_doctor(args: argparse.Namespace) -> int:
         print(f"candidate_total: {payload['candidate_total']} ({payload['active_pack']})")
         evo = payload["evolution"]
         print(
-            f"taste_memory: Gen {evo['generation']} ({evo['profile_dir']}) | "
+            f"taste_memory: Iteration {evo['generation']} ({evo['profile_dir']}) | "
             f"likes={evo['stats'].get('total_likes', 0)} rejects={evo['stats'].get('total_rejects', 0)} "
             f"anti_patterns={evo['anti_patterns']} approved={evo['approved_anchors']}"
         )
@@ -729,7 +729,7 @@ def command_prefer(args: argparse.Namespace) -> int:
     evo = updated.get("evolution", {})
     print(f"session: {updated.get('session_id')}")
     print(f"preferences: {session_json.parent / 'preferences.json'}")
-    print(f"taste_generation: Gen {evo.get('generation', 1)} ({evo.get('living_style_guide_path', '')})")
+    print(f"taste_iteration: Iteration {evo.get('generation', 1)} ({evo.get('living_style_guide_path', '')})")
     print(json.dumps(updated.get("status_counts", {}), indent=2, ensure_ascii=True))
     return 0
 
@@ -740,7 +740,7 @@ def command_evolve(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(summary, indent=2, ensure_ascii=True))
     else:
-        print(f"Taste Memory Generation: Gen {summary['generation']}")
+        print(f"Taste Memory Iteration: Iteration {summary['generation']}")
         print(f"Profile dir: {summary['profile_dir']}")
         print(f"Living style guide: {summary['living_style_guide_path']}")
         stats = summary.get("stats", {})
@@ -774,7 +774,7 @@ def command_feedback(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=True))
     else:
-        print(f"Recorded figure {result['verdict']} -> Gen {result['generation']}")
+        print(f"Recorded figure {result['verdict']} -> Iteration {result['generation']}")
         if result.get("anchor"):
             print(f"Saved personal gold anchor: {result['anchor']['anchor_id']} -> {result['anchor']['figure_path']}")
         print(f"Updated living style guide: {result['living_style_guide']}")

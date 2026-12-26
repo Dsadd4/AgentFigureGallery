@@ -12,7 +12,7 @@ Treat this skill as a lightweight controller backed by two cleanly separated loc
 - **Knowledge Base (code & visual corpus)**: `AGENT_FIGURE_GALLERY_ROOT=/path/to/AgentFigureGallery`
 - **Personal Taste Memory (persistent, git-safe)**: `~/.agentfiguregallery/` (override via `AFG_PROFILE_DIR`)
   - `preferences.json`: cross-session likes, rejects, and reason tags
-  - `taste_profile.json`: learned source, facet, library, and visual-signature weights (`Gen N`)
+  - `taste_profile.json`: learned source, facet, library, and visual-signature weights (`Iteration N`)
   - `LIVING_STYLE_GUIDE.md`: auto-distilled aesthetic rules, preferred anchors, and enforced anti-patterns
   - `approved_gallery/`: human-approved personal gold figures and scripts
 

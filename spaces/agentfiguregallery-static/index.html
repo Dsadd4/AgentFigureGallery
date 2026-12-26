@@ -37,15 +37,15 @@
           <div class="hero-actions">
             <a class="button primary" href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">Star on GitHub</a>
             <a class="button secondary" href="#install">Install in 1 Command</a>
-            <a class="button ghost" href="https://github.com/Dsadd4/AgentFigureGallery/blob/main/examples/self_evolution_showcase/README.md" target="_blank" rel="noreferrer">Reproduce Gen 3 Sample</a>
+            <a class="button ghost" href="https://github.com/Dsadd4/AgentFigureGallery/blob/main/examples/self_evolution_showcase/README.md" target="_blank" rel="noreferrer">Reproduce Iteration 3 Sample</a>
           </div>
         </div>
 
         <div class="stage-showcase">
           <div class="stage-bar">
             <div class="stage-tabs" role="tablist">
-              <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-view="hero">Gen 0 &rarr; Gen 3 Evolution</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="plate">Full-Res Gen 3 Nature Plate</button>
+              <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-view="hero">Prompt-only &rarr; Iteration 3 Evolution</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="plate">Full-Res Iteration 3 Nature Plate</button>
             </div>
             <span class="stage-caption">100% synthetic reproducible benchmark &middot; click figure to inspect</span>
           </div>
@@ -53,7 +53,7 @@
             <img
               id="stageImage"
               src="assets/showcase_evolution_hero.png"
-              alt="Evolution from Gen 0 prompt-only plot to Gen 1 reference-guided plot to Gen 3 self-evolved multi-panel Nature-caliber figure"
+              alt="Evolution from Prompt-only plot to Iteration 1 reference-guided plot to Iteration 3 taste-evolved 6-panel Nature-caliber figure"
             />
           </figure>
         </div>
@@ -99,13 +99,13 @@
           </article>
           <article class="loop-card">
             <span class="step-num">03</span>
-            <h3>Living Style Guide (Gen N)</h3>
+            <h3>Living Style Guide (Iteration N)</h3>
             <p>Auto-distills preferences into <code>~/.agentfiguregallery/LIVING_STYLE_GUIDE.md</code>, linked directly into every exported bundle.</p>
           </article>
           <article class="loop-card">
             <span class="step-num">04</span>
             <h3>Post-Plot Feedback Loop</h3>
-            <p><code>feedback --verdict approve</code> builds your personal Gold Anchor Gallery; <code>revise</code> locks anti-patterns permanently (<code>Gen +1</code>).</p>
+            <p><code>feedback --verdict approve</code> builds your personal Gold Anchor Gallery; <code>revise</code> locks anti-patterns permanently (<code>Iteration +1</code>).</p>
           </article>
         </div>
       </section>
@@ -153,7 +153,7 @@
       <section class="split-showcase">
         <div class="section-copy">
           <p class="eyebrow">Human-in-the-Loop UI</p>
-          <h2>Browse, tag, and watch Gen N evolve live</h2>
+          <h2>Browse, tag, and watch your taste profile evolve live</h2>
           <p>
             The local gallery displays an Evolution Bar, one-click reason tags, Taste Match scores on unseen candidates, and a live drawer for your <code>LIVING_STYLE_GUIDE.md</code>.
           </p>
@@ -203,7 +203,7 @@
     </main>
 
     <footer class="site-footer">
-      <p>MIT Licensed &middot; <a href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">Dsadd4/AgentFigureGallery</a> &middot; Self-evolving taste memory for scientific plotting agents.</p>
+      <p>MIT Licensed &middot; Created by <strong>Yifan Li (Dsadd4)</strong> &middot; <a href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">Dsadd4/AgentFigureGallery</a></p>
     </footer>
 
     <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Full resolution preview">
@@ -217,11 +217,11 @@
       const VIEWS = {
         hero: {
           src: "assets/showcase_evolution_hero.png",
-          alt: "Gen 0 to Gen 3 self-evolution showcase",
+          alt: "Prompt-only to Iteration 3 self-evolution showcase",
         },
         plate: {
-          src: "assets/showcase_gen3_nature_plate.png",
-          alt: "Full-resolution Gen 3 Nature-caliber synthetic multi-panel plate",
+          src: "assets/showcase_iter3_nature_plate.png",
+          alt: "Full-resolution Iteration 3 Nature-caliber 6-panel synthetic figure",
         },
       };
       stageTabs.forEach((btn) => {

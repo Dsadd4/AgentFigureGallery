@@ -161,7 +161,7 @@ function renderReasonTagTray() {
 
 function updateEvolutionBar(evo) {
   if (!evo) return;
-  if (el.evoGenBadge) el.evoGenBadge.textContent = `Gen ${evo.generation || 1}`;
+  if (el.evoGenBadge) el.evoGenBadge.textContent = `Iteration ${evo.generation || 1}`;
   const stats = evo.stats || {};
   const antiCount = evo.anti_pattern_count != null
     ? evo.anti_pattern_count
@@ -570,7 +570,7 @@ if (el.triggerEvolve) {
     try {
       const evo = await refreshEvolution(true);
       el.styleGuideDrawer.classList.remove("hidden");
-      setMessage(`Evolved to Gen ${evo.generation}: ${evo.living_style_guide_path}`);
+      setMessage(`Evolved to Iteration ${evo.generation}: ${evo.living_style_guide_path}`);
     } catch (error) {
       setMessage(error.message);
     }

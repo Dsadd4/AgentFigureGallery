@@ -764,14 +764,14 @@ def render_living_style_guide(profile: dict[str, Any]) -> str:
     gen = int(profile.get("generation", 1))
     stats = profile.get("stats", {})
     lines: list[str] = [
-        f"# Personal Living Style Guide (Gen {gen})",
+        f"# Personal Living Style Guide (Iteration {gen})",
         "",
         "> Auto-distilled by **AgentFigureGallery** from your personal visual preferences and figure verdicts.",
         "> Coding agents MUST read this file alongside `reference_bundle.json` before writing plotting code.",
         "",
         "## Evolution Snapshot",
         "",
-        f"- **Generation**: `Gen {gen}`",
+        f"- **Iteration**: `Iteration {gen}`",
         f"- **Preference Signals**: {stats.get('total_likes', 0)} likes / {stats.get('total_selects', 0)} selects / {stats.get('total_rejects', 0)} rejects",
         f"- **Approved Personal Gold Figures**: {stats.get('approved_figures', 0)}",
         f"- **Enforced Anti-Patterns**: {len(profile.get('anti_patterns', []))}",

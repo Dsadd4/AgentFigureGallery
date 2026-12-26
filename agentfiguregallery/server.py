@@ -746,7 +746,7 @@ def export_bundle(root: Path, session_json: Path, copy_scripts: bool = False) ->
             "taste_profile": evolution_summary["taste_profile_path"],
         },
         "upstream_agent_prompt": (
-            f"Read {evolution_summary['living_style_guide_path']} (Gen {evolution_summary['generation']}) "
+            f"Read {evolution_summary['living_style_guide_path']} (Iteration {evolution_summary['generation']}) "
             "and selected_references before writing plotting code. Strictly enforce all learned anti-patterns, "
             "prioritize approved personal anchors when present, preserve stable candidate IDs in notes, "
             "and after rendering ask the user to run `agentfiguregallery feedback --figure <out.png> --verdict approve|revise` "
