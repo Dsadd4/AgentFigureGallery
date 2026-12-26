@@ -13,6 +13,7 @@ Treat this skill as a lightweight controller backed by two cleanly separated loc
 - **Personal Taste Memory (persistent, git-safe)**: `~/.agentfiguregallery/` (override via `AFG_PROFILE_DIR`)
   - `preferences.json`: cross-session likes, rejects, and reason tags
   - `taste_profile.json`: learned source, facet, library, and visual-signature weights (`Iteration N`)
+  - `taste_tokens.json`: machine-readable colors, typography, dot-edge, and layout diversity tokens consumed by `agentfiguregallery.plotkit`
   - `LIVING_STYLE_GUIDE.md`: auto-distilled aesthetic rules, preferred anchors, and enforced anti-patterns
   - `approved_gallery/`: human-approved personal gold figures and scripts
 
@@ -43,8 +44,13 @@ Treat this skill as a lightweight controller backed by two cleanly separated loc
    ```bash
    agentfiguregallery bundle --session <session_id> --copy-scripts
    ```
-6. **Generate publication-quality plotting code** following `LIVING_STYLE_GUIDE.md`, `selected_references`, `approved_anchors`, and strictly obeying all `anti_patterns`.
-7. **Close the evolution loop after rendering** so every iteration makes future figures sharper:
+6. **Generate publication-quality plotting code adapted to the user's data and story** — never force a fixed grid. Use `agentfiguregallery.plotkit.FigureCanvas` at any journal geometry (e.g., single-column portrait `92×168 mm`, asymmetric hero + right-sidebar `196×112 mm`, compact single-row strip `185×70 mm`, `2×2`, or full multi-panel plates): `cv.ax(x, y, w, h)` returns a standard Matplotlib `Axes` pre-styled with `~/.agentfiguregallery/taste_tokens.json`, so you can freely draw **any** domain-appropriate chart (Kaplan-Meier survival, Forest plots, Volcano plots, 2D phase/contour diagrams, ROC/PR curves, stacked bars, paired slopegraphs, etc.) and mix in the 7 optional primitives (`draw_manifold_zoom`, `draw_alluvial_flow`, `draw_dot_matrix`, `draw_half_violin`, `draw_score_matrix`, `draw_cohort_heatmap`, `draw_scaling_zoom`) whenever they fit. Always obey `LIVING_STYLE_GUIDE.md` and `enforced_anti_patterns`.
+7. **Inspect the rendered figure before delivery** (zero clipping, zero overlap):
+   ```bash
+   agentfiguregallery inspect <out.png>
+   ```
+   Fix every `[FIX]` finding and open each 2x2 zoom crop in `<out>_inspect/` to visually confirm zero label collisions before showing the final figure.
+8. **Close the evolution loop after rendering** so every iteration makes future figures sharper:
    - If the user approves the figure:
      ```bash
      agentfiguregallery feedback --figure <out.png> --verdict approve --plot-type <plot_type> --code <script.py> --reason "<what worked>"

@@ -13,14 +13,14 @@
 **Self-evolving visual taste memory for scientific plotting agents.**  
 AgentFigureGallery brings together **16,341 visual figure references** primarily from *Nature* and its sister journals alongside open-source plotting code, learns your personal aesthetic preferences over time, and continuously evolves how **Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, and Windsurf** design publication-ready figures.
 
-![Prompt-only to Iteration 3 Self-Evolution Showcase](docs/assets/showcase_evolution_hero.png)
+![Prompt-only to Iteration 3 Self-Evolution Showcase](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_evolution_hero.png)
 
 > *Same synthetic dataset across 3 real preference iterations — from `Prompt-only` baseline to `Iteration 1` (reference-guided) to `Iteration 3` (6 distinct chart grammars, zero scatter repetition, 2 zoom insets, and cohort annotated heatmap guided by the evolved `LIVING_STYLE_GUIDE.md`). [Inspect full-resolution plate, real evolution trace & reproducible script →](examples/self_evolution_showcase/README.md)*
 
 <details>
 <summary><strong>Click to inspect the full-resolution Iteration 3 multi-panel showcase (100% synthetic, reproducible)</strong></summary>
 
-![Iteration 3 Nature-caliber Multi-Panel Plate](docs/assets/showcase_iter3_nature_plate.png)
+![Iteration 3 Nature-caliber Multi-Panel Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_iter3_nature_plate.png)
 
 </details>
 
@@ -63,6 +63,7 @@ curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scri
 | Auto-install for all detected agents | `agentfiguregallery install-skill --target all` |
 | Install via Awesome Skills | `npx add-skill Dsadd4/AgentFigureGallery` |
 | Inspect your Living Style Guide | `agentfiguregallery evolve` |
+| Audit any rendered figure (2×2 zoom crops + checks) | `agentfiguregallery inspect <figure.png>` |
 | Live no-install showcase | [GitHub Pages](https://dsadd4.github.io/AgentFigureGallery/) · [Hugging Face Space](https://huggingface.co/spaces/dsadd4/AgentFigureGallery) |
 | Review installer safety first | [Trust and Install Notes](docs/TRUST_AND_INSTALL.md) |
 

@@ -743,6 +743,7 @@ def export_bundle(root: Path, session_json: Path, copy_scripts: bool = False) ->
         "paths": {
             "bundle_json": str(bundle_dir / "reference_bundle.json"),
             "living_style_guide": evolution_summary["living_style_guide_path"],
+            "taste_tokens": evolution_summary["taste_tokens_path"],
             "taste_profile": evolution_summary["taste_profile_path"],
         },
         "upstream_agent_prompt": (

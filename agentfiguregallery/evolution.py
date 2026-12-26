@@ -133,6 +133,10 @@ def living_style_guide_file(root: Path | None = None) -> Path:
     return profile_dir(root) / "LIVING_STYLE_GUIDE.md"
 
 
+def taste_tokens_file(root: Path | None = None) -> Path:
+    return profile_dir(root) / "taste_tokens.json"
+
+
 def visual_cache_file(root: Path | None = None) -> Path:
     return profile_dir(root) / "visual_features_cache.json"
 
@@ -842,21 +846,217 @@ def render_living_style_guide(profile: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def build_taste_tokens(profile: dict[str, Any]) -> dict[str, Any]:
+    """Compile the user's evolving taste profile into machine-readable plotting tokens."""
+    pos_tags = profile.get("positive_tag_counts") or {}
+    neg_tags = profile.get("negative_tag_counts") or {}
+    anti_list = sorted(
+        profile.get("anti_patterns") or [],
+        key=lambda item: (-int(item.get("count", 1)), item.get("rule", "")),
+    )
+    anti_rules = [str(item.get("rule", "")) for item in anti_list[:15] if item.get("rule")]
+    anti_blob = " ".join(anti_rules).lower()
+
+    vm = profile.get("visual_memory") or {}
+    liked_c = _visual_centroid(vm, positive=True)
+    target_sat_max = 0.35
+    if liked_c and liked_c.get("mean_saturation") is not None:
+        target_sat_max = round(min(0.45, max(0.22, float(liked_c["mean_saturation"]) + 0.16)), 3)
+
+    strict_diversity = (
+        int(neg_tags.get("monotone_style", 0)) > 0
+        or "repeat" in anti_blob
+        or "homogen" in anti_blob
+    )
+    prefer_dot_edges = (
+        "no dot edge" not in anti_blob
+        and "remove dot edge" not in anti_blob
+    )
+    prefer_zoom = (
+        int(pos_tags.get("zoom_detail", 0)) > 0
+        or int(profile.get("generation", 1)) >= 2
+    )
+
+    return {
+        "schema_version": "agentfiguregallery.taste_tokens.v1",
+        "iteration": int(profile.get("generation", 1)),
+        "updated_at": profile.get("updated_at") or utc_now(),
+        "palette": {
+            "categorical": ["#7AA6CC", "#3965BB", "#8C78C4", "#63A996", "#E8B968", "#DF8EA0"],
+            "methods": {
+                "primary": "#3965BB",
+                "primary_text": "#1D356B",
+                "secondary": "#E9A0AA",
+                "secondary_text": "#B34B5A",
+                "tertiary": "#5AA69A",
+                "tertiary_text": "#2F6F65",
+                "neutral": "#A6A6A6",
+                "neutral_text": "#4B5563",
+            },
+            "diverging": ["#5B4B9A", "#A89CD0", "#F7F7F8", "#EBB97B", "#B86E1D"],
+            "sequential_blue": ["#F4F7FB", "#C7DCF0", "#7AA6CC", "#3965BB", "#1D356B"],
+            "sequential_teal": ["#F6FAF9", "#CBE5DF", "#82C2B6", "#3D8E82", "#1F5E55"],
+        },
+        "typography": {
+            "font_family": ["Arial", "Helvetica", "DejaVu Sans"],
+            "text_color": "#111111",
+            "base_pt": 6.2,
+            "title_pt": 6.6,
+            "label_pt": 6.0,
+            "tick_pt": 5.4,
+            "panel_letter_pt": 9.2,
+        },
+        "lines": {
+            "axis_lw": 0.52,
+            "data_lw": 1.3,
+            "show_grid": False,
+            "legend_frame": False,
+            "top_right_spines": False,
+        },
+        "markers": {
+            "tactile_dot_edges": prefer_dot_edges,
+            "dot_edge_color": "#1F2937",
+            "dot_edge_lw": 0.30,
+        },
+        "layout": {
+            "min_dpi": 300,
+            "strict_panel_diversity": strict_diversity,
+            "max_adjacent_same_chart": 1,
+            "prefer_zoom_inset": prefer_zoom,
+            "target_ink_density_range": [0.32, 0.82],
+            "max_mean_saturation": target_sat_max,
+        },
+        "enforced_anti_patterns": anti_rules,
+    }
+
+
+def write_taste_tokens(root: Path, profile: dict[str, Any]) -> Path:
+    with _profile_lock(root):
+        path = taste_tokens_file(root)
+        _write_json(path, build_taste_tokens(profile))
+        return path
+
+
+def _sanitize_taste_tokens(raw: Any, defaults: dict[str, Any]) -> dict[str, Any]:
+    """Deep-merge and type-validate persisted taste_tokens.json onto safe defaults."""
+    import copy
+
+    out = copy.deepcopy(defaults)
+    if not isinstance(raw, dict):
+        return out
+
+    # Palette
+    raw_pal = raw.get("palette")
+    if isinstance(raw_pal, dict):
+        for list_key in ("categorical", "diverging", "sequential_blue", "sequential_teal"):
+            val = raw_pal.get(list_key)
+            if isinstance(val, list):
+                cleaned = [str(c).strip() for c in val if isinstance(c, str) and c.strip()]
+                if len(cleaned) >= (2 if list_key != "categorical" else 1):
+                    out["palette"][list_key] = cleaned
+        raw_methods = raw_pal.get("methods")
+        if isinstance(raw_methods, dict):
+            for mk in out["palette"]["methods"]:
+                mv = raw_methods.get(mk)
+                if isinstance(mv, str) and mv.strip():
+                    out["palette"]["methods"][mk] = mv.strip()
+
+    # Typography
+    raw_typo = raw.get("typography")
+    if isinstance(raw_typo, dict):
+        ff = raw_typo.get("font_family")
+        if isinstance(ff, list) and all(isinstance(x, str) and x.strip() for x in ff) and ff:
+            out["typography"]["font_family"] = ff
+        tc = raw_typo.get("text_color")
+        if isinstance(tc, str) and tc.strip():
+            out["typography"]["text_color"] = tc.strip()
+        for num_k in ("base_pt", "title_pt", "label_pt", "tick_pt", "panel_letter_pt"):
+            v = raw_typo.get(num_k)
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+                out["typography"][num_k] = float(v)
+
+    # Lines
+    raw_lines = raw.get("lines")
+    if isinstance(raw_lines, dict):
+        for num_k in ("axis_lw", "data_lw"):
+            v = raw_lines.get(num_k)
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+                out["lines"][num_k] = float(v)
+        for bool_k in ("show_grid", "legend_frame", "top_right_spines"):
+            v = raw_lines.get(bool_k)
+            if isinstance(v, bool):
+                out["lines"][bool_k] = v
+
+    # Markers
+    raw_markers = raw.get("markers")
+    if isinstance(raw_markers, dict):
+        if isinstance(raw_markers.get("tactile_dot_edges"), bool):
+            out["markers"]["tactile_dot_edges"] = raw_markers["tactile_dot_edges"]
+        ec = raw_markers.get("dot_edge_color")
+        if isinstance(ec, str) and ec.strip():
+            out["markers"]["dot_edge_color"] = ec.strip()
+        elw = raw_markers.get("dot_edge_lw")
+        if isinstance(elw, (int, float)) and not isinstance(elw, bool) and elw >= 0:
+            out["markers"]["dot_edge_lw"] = float(elw)
+
+    # Layout
+    raw_layout = raw.get("layout")
+    if isinstance(raw_layout, dict):
+        mdpi = raw_layout.get("min_dpi")
+        if isinstance(mdpi, (int, float)) and not isinstance(mdpi, bool) and mdpi >= 72:
+            out["layout"]["min_dpi"] = int(mdpi)
+        for bool_k in ("strict_panel_diversity", "prefer_zoom_inset"):
+            if isinstance(raw_layout.get(bool_k), bool):
+                out["layout"][bool_k] = raw_layout[bool_k]
+        msat = raw_layout.get("max_mean_saturation")
+        if isinstance(msat, (int, float)) and not isinstance(msat, bool) and 0.05 <= float(msat) <= 1.0:
+            out["layout"]["max_mean_saturation"] = float(msat)
+        dr = raw_layout.get("target_ink_density_range")
+        if (
+            isinstance(dr, (list, tuple))
+            and len(dr) == 2
+            and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in dr)
+            and 0.0 <= float(dr[0]) < float(dr[1]) <= 1.0
+        ):
+            out["layout"]["target_ink_density_range"] = [float(dr[0]), float(dr[1])]
+
+    if isinstance(raw.get("enforced_anti_patterns"), list):
+        out["enforced_anti_patterns"] = [str(x) for x in raw["enforced_anti_patterns"] if isinstance(x, str) and x.strip()]
+    return out
+
+
+def load_taste_tokens(root: Path | None = None) -> dict[str, Any]:
+    """Load persisted taste_tokens.json (validated & merged onto defaults) without mutating disk."""
+    profile = peek_taste_profile(root or Path.cwd())
+    defaults = build_taste_tokens(profile)
+    path = taste_tokens_file(root)
+    if path.exists():
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, ValueError):
+            return defaults
+        return _sanitize_taste_tokens(raw, defaults)
+    return defaults
+
+
 def write_living_style_guide(root: Path, profile: dict[str, Any]) -> Path:
     with _profile_lock(root):
         path = living_style_guide_file(root)
         _atomic_write_text(path, render_living_style_guide(profile))
+        write_taste_tokens(root, profile)
         return path
 
 
 def evolve_profile(root: Path, *, bump_generation: bool = False) -> dict[str, Any]:
-    """Re-distill LIVING_STYLE_GUIDE.md and return an evolution summary + expansion hints."""
+    """Re-distill LIVING_STYLE_GUIDE.md and taste_tokens.json and return an evolution summary."""
     with _profile_lock(root):
         profile = load_taste_profile(root)
         if bump_generation:
             profile["generation"] = int(profile.get("generation", 1)) + 1
             save_taste_profile(root, profile)
         guide_path = write_living_style_guide(root, profile)
+        tokens_path = taste_tokens_file(root)
+        tokens = build_taste_tokens(profile)
         guide_md = guide_path.read_text(encoding="utf-8")
 
         top_sources = sorted(
@@ -880,6 +1080,7 @@ def evolve_profile(root: Path, *, bump_generation: bool = False) -> dict[str, An
             "generation": int(profile.get("generation", 1)),
             "profile_dir": str(profile_dir(root)),
             "taste_profile_path": str(taste_profile_file(root)),
+            "taste_tokens_path": str(tokens_path),
             "living_style_guide_path": str(guide_path),
             "preferences_path": str(preferences_file(root)),
             "stats": profile.get("stats", {}),
@@ -892,5 +1093,6 @@ def evolve_profile(root: Path, *, bump_generation: bool = False) -> dict[str, An
                 "positive": POSITIVE_REASON_TAGS,
                 "negative": NEGATIVE_REASON_TAGS,
             },
+            "taste_tokens": tokens,
             "living_style_guide_markdown": guide_md,
         }

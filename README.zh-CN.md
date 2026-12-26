@@ -15,14 +15,14 @@ AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考
 
 > 本页为简体中文入口；英文 [README.md](README.md) 为默认主文档。
 
-![初始直出到第 3 轮审美进化效果对比](docs/assets/showcase_evolution_hero.png)
+![初始直出到第 3 轮审美进化效果对比](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_evolution_hero.png)
 
 > *同一份纯合成数据历经 3 轮真实偏好迭代对比：从 `初始直出 (Prompt-only)` → `第 1 轮 (参考引导)` → `第 3 轮 (审美进化)`——6 种互不重复的顶刊图型、保留精致圆点轮廓质感、2 处全景放大嵌套与全体样本注释热图。[查看完整高清第 3 轮成品、真实进化日志与一键复现脚本 →](examples/self_evolution_showcase/README.md)*
 
 <details>
 <summary><strong>点击展开查看完整高清第 3 轮顶刊多面板示范样本（100% 合成数据，可一键复现）</strong></summary>
 
-![第 3 轮顶刊级 6 面板成品图](docs/assets/showcase_iter3_nature_plate.png)
+![第 3 轮顶刊级 6 面板成品图](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_iter3_nature_plate.png)
 
 </details>
 
@@ -65,6 +65,7 @@ curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scri
 | 自动为本机所有 Agent 装技能 | `agentfiguregallery install-skill --target all` |
 | 通过 Awesome Skills 安装 | `npx add-skill Dsadd4/AgentFigureGallery` |
 | 查看当前进化的「活的审美宪法」 | `agentfiguregallery evolve` |
+| 自动巡检任意成图（裁切/留白/饱和度 + 2×2 放大裁片） | `agentfiguregallery inspect <figure.png>` |
 | 零安装在线主页展示 | [GitHub Pages（国内直连）](https://dsadd4.github.io/AgentFigureGallery/) · [Hugging Face Space](https://huggingface.co/spaces/dsadd4/AgentFigureGallery) |
 | 安装前审计脚本行为 | [信任与安装说明](docs/TRUST_AND_INSTALL.md) |
 

@@ -49,6 +49,13 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Visualization",
 ]
 
+[project.optional-dependencies]
+plot = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "matplotlib>=3.8",
+]
+
 [project.urls]
 Homepage = "https://github.com/Dsadd4/AgentFigureGallery"
 Repository = "https://github.com/Dsadd4/AgentFigureGallery"

@@ -17,6 +17,7 @@ from .evolution import (
     record_figure_feedback,
     score_candidate_with_taste,
 )
+from .inspector import inspect_figure
 from .server import export_bundle, generate_session, load_index as load_resolved_index, resolve_session, run_server, update_preference
 from .taxonomy import QUALITY_SCORE_FLOOR, candidate_relevance, infer_query_intent, quality_assessment, visual_matrix_assessment
 
@@ -199,6 +200,15 @@ def build_parser() -> argparse.ArgumentParser:
     feedback.add_argument("--tags", nargs="+", default=[], help="Optional reason tags.")
     feedback.add_argument("--code", type=Path, help="Optional plotting script to archive with approved figures.")
     feedback.add_argument("--json", action="store_true")
+
+    inspect_cmd = subparsers.add_parser(
+        "inspect",
+        help="Audit a rendered figure for clipping/density/saturation and export 2x2 zoom crops.",
+    )
+    inspect_cmd.add_argument("figure", type=Path, help="Path to rendered PNG/JPG figure.")
+    inspect_cmd.add_argument("--out-dir", type=Path, help="Directory for 2x2 zoom crops (default: <figure>_inspect/).")
+    inspect_cmd.add_argument("--no-crops", action="store_true", help="Skip saving 2x2 quadrant zoom crops.")
+    inspect_cmd.add_argument("--json", action="store_true")
 
     setup = subparsers.add_parser("setup", help="Download and configure a full KB asset pack.")
     setup.add_argument("--pack", default="public-preview")
@@ -781,6 +791,39 @@ def command_feedback(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_inspect(args: argparse.Namespace) -> int:
+    import sys
+
+    try:
+        result = inspect_figure(
+            args.figure,
+            root=root(),
+            out_dir=args.out_dir,
+            make_crops=not args.no_crops,
+        )
+    except (FileNotFoundError, OSError, RuntimeError, ValueError) as exc:
+        print(f"Inspect error: {exc}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+    else:
+        m = result["metrics"]
+        status = "PASS" if result["ok"] else f"FIX ({result['fix_count']} blockers)"
+        print(f"Inspect [{status}]: {result['figure']}")
+        print(
+            f"  size={m['width_px']}x{m['height_px']}px | "
+            f"density={m['grid_occupancy']*100:.1f}% | "
+            f"mean_sat={m['mean_saturation']:.2f}"
+        )
+        for item in result["findings"]:
+            print(f"  [{item['severity']}] ({item['code']}) {item['message']}")
+        if result["zoom_crops"]:
+            print("  zoom_crops (open each image to verify zero text/dot overlap):")
+            for crop in result["zoom_crops"]:
+                print(f"    - {crop}")
+    return 0 if result["ok"] else 1
+
+
 def command_bundle(args: argparse.Namespace) -> int:
     kb_root = root()
     session_json = resolve_session(kb_root, args.session)
@@ -838,6 +881,8 @@ def main() -> int:
         return command_evolve(args)
     if args.command == "feedback":
         return command_feedback(args)
+    if args.command == "inspect":
+        return command_inspect(args)
     if args.command == "setup":
         return command_setup(args)
     if args.command == "assets":

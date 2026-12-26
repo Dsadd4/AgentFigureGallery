@@ -42,6 +42,8 @@ jobs:
           agentfiguregallery feedback --figure examples/plot_type_examples/figures/embedding_plot_example.png --verdict approve --plot-type embedding_plot --reason "CI smoke anchor"
           agentfiguregallery feedback --figure examples/plot_type_examples/figures/bar_chart_example.png --verdict revise --plot-type bar_chart --reason "CI smoke anti-pattern"
           agentfiguregallery bundle --session ci_embedding_smoke --json
+          agentfiguregallery inspect examples/self_evolution_showcase/figures/showcase_iter3_nature_plate.png --no-crops --json
           python scripts/download_assets.py --pack full-public --mirror github-api --dry-run
           test -f /tmp/afg-ci-profile/LIVING_STYLE_GUIDE.md
           test -f /tmp/afg-ci-profile/taste_profile.json
+          test -f /tmp/afg-ci-profile/taste_tokens.json
