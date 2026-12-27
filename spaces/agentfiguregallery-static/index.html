@@ -49,12 +49,17 @@
         <div class="stage-showcase">
           <div class="stage-bar">
             <div class="stage-tabs" role="tablist">
-              <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-view="hero">Prompt-only &rarr; Iteration 3</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="plate">6-Panel Nature Plate</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="genomics">5-Grammar Genomics</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="physics">Hero + Sidebar Physics</button>
+              <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-view="hero">3-Iteration Evolution</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="plate">Immunology (6-Panel)</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="genomics">Genomics</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="neuro">Neuroscience</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="structbio">Structural Bio</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="ml">ML Scaling</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="spatial">Spatial Omics</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="chemistry">Catalysis</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="physics">Quantum Physics</button>
             </div>
-            <span class="stage-caption">100% synthetic &middot; adapts to any journal layout &middot; click figure to zoom</span>
+            <span class="stage-caption">Input: your CSV/data + 1-sentence prompt &middot; 100% synthetic &middot; click any figure to zoom</span>
           </div>
           <figure class="hero-media">
             <img
@@ -232,7 +237,27 @@
         },
         genomics: {
           src: "assets/showcase_layout_genomics.png",
-          alt: "5-grammar genomics and clinical plate (Manhattan plot, polar radar, 3-stratum Kaplan-Meier with at-risk table, 6-cohort dual-KDE ridge plot, volcano plot) rendered with FigureCanvas and taste_tokens.json",
+          alt: "Genomics and clinical translation plate (Manhattan, polar radar, 3-stratum Kaplan-Meier with at-risk table, 6-cohort KDE ridge plot, volcano)",
+        },
+        neuro: {
+          src: "assets/showcase_layout_neuro.png",
+          alt: "Neuroscience electrophysiology plate (spike raster/PSTH, LFP wavelet spectrogram, latent state-space trajectories, circular functional connectome)",
+        },
+        structbio: {
+          src: "assets/showcase_layout_structbio.png",
+          alt: "Structural biology and protein engineering plate (PAE matrix, 20x26 deep mutational scanning heatmap, pLDDT secondary-structure track, stability-affinity Pareto frontier)",
+        },
+        ml: {
+          src: "assets/showcase_layout_ml.png",
+          alt: "Machine learning scaling and interpretability plate (Chinchilla IsoFLOPs contour, layer-by-head induction heatmap, calibration reliability, latency-accuracy Pareto)",
+        },
+        spatial: {
+          src: "assets/showcase_layout_spatial.png",
+          alt: "Spatial transcriptomics plate (tissue niche map, zoomed ligand-receptor interaction graph, tumor boundary distance gradients, Moran's I SVG screen)",
+        },
+        chemistry: {
+          src: "assets/showcase_layout_chemistry.png",
+          alt: "Catalysis and spectroscopy plate (DFT free-energy pathway, operando Raman offset spectra, 2D Sabatier activity volcano, 100-hour stability)",
         },
         physics: {
           src: "assets/showcase_layout_physics.png",

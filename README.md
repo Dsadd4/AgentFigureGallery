@@ -15,10 +15,10 @@ AgentFigureGallery brings together **16,341 visual figure references** primarily
 
 ![Prompt-only to Iteration 3 Self-Evolution Showcase](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_evolution_hero.png?v=3)
 
-> *Same synthetic dataset across 3 real preference iterations — from `Prompt-only` baseline to `Iteration 1` (reference-guided) to `Iteration 3` (6 distinct chart grammars, zero scatter repetition, 2 zoom insets, and cohort annotated heatmap guided by the evolved `LIVING_STYLE_GUIDE.md`). [Inspect full-resolution plate, real evolution trace & reproducible script →](examples/self_evolution_showcase/README.md)*
+> *Input: your local data files (CSV/TSV/NPZ) + a 1-sentence figure request → Output: 300 DPI PNG + editable PDF. Shown above: the same synthetic dataset across 3 preference iterations (`Prompt-only` → `Iteration 1` → `Iteration 3`, guided by `~/.agentfiguregallery/LIVING_STYLE_GUIDE.md`). [Inspect full-resolution plate, evolution trace & reproducible script →](examples/self_evolution_showcase/README.md)*
 
 <details>
-<summary><strong>Click to inspect full-resolution outputs across 3 domains &amp; 15+ distinct chart grammars (100% synthetic, not locked to one template)</strong></summary>
+<summary><strong>Click to inspect full-resolution outputs across 8 disciplines (100% synthetic, zero template lock-in — see all 9 interactive plates on <a href="https://dsadd4.github.io/AgentFigureGallery/">GitHub Pages</a>)</strong></summary>
 
 #### 1. Iteration 3 Immunology Plate (6 distinct grammars: UMAP zoom, alluvial flow, dot matrix, half-violin, cohort heatmap, scaling zoom)
 ![Iteration 3 Nature-caliber Multi-Panel Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_iter3_nature_plate.png)
@@ -28,6 +28,8 @@ AgentFigureGallery brings together **16,341 visual figure references** primarily
 
 #### 3. Condensed-Matter Physics (asymmetric hero + sidebar: 2D phase contour diagram, ROC/PR curves, stacked composition bar, paired slopegraph)
 ![Asymmetric Hero-Left Quantum Phase Diagram Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_physics.png)
+
+> More disciplines (Neuroscience electrophysiology, Structural Biology PAE/DMS, ML Scaling IsoFLOPs, Spatial Transcriptomics, Catalysis &amp; Operando Raman): [browse all 8 disciplines interactively →](https://dsadd4.github.io/AgentFigureGallery/)
 
 </details>
 
@@ -70,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scri
 | Auto-install for all detected agents | `agentfiguregallery install-skill --target all` |
 | Install via Awesome Skills | `npx add-skill Dsadd4/AgentFigureGallery` |
 | Inspect your Living Style Guide | `agentfiguregallery evolve` |
-| Audit any rendered figure (2×2 zoom crops + checks) | `agentfiguregallery inspect <figure.png>` |
+| Audit any rendered figure (zoomed region crops + checks) | `agentfiguregallery inspect <figure.png>` |
 | Live no-install showcase | [GitHub Pages](https://dsadd4.github.io/AgentFigureGallery/) · [Hugging Face Space](https://huggingface.co/spaces/dsadd4/AgentFigureGallery) |
 | Review installer safety first | [Trust and Install Notes](docs/TRUST_AND_INSTALL.md) |
 
