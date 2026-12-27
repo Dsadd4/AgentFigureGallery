@@ -18,18 +18,31 @@ AgentFigureGallery brings together **16,341 visual figure references** primarily
 > *Input: a 1-sentence plotting request to Claude Code / Codex inside a local data folder → Agent automatically queries 16k refs, loads `~/.agentfiguregallery/` taste memory, writes & runs Python/Matplotlib, and runs `agentfiguregallery inspect` until clean → Output: reproducible script + 300 DPI PNG & editable PDF. Shown above: synthetic data across 3 preference iterations. [Inspect full-resolution plate, evolution trace & reproducible script →](examples/self_evolution_showcase/README.md)*
 
 <details>
-<summary><strong>Click to inspect full-resolution outputs across 8 disciplines (100% synthetic, zero template lock-in — see all 9 interactive plates on <a href="https://dsadd4.github.io/AgentFigureGallery/">GitHub Pages</a>)</strong></summary>
+<summary><strong>Click to inspect 6 verified isolated blind-run figures across 4 distinct journal layouts (raw CSVs + 1 prompt → 0 manual edits, 0 FIX / 0 WARN)</strong></summary>
 
-#### 1. Iteration 3 Immunology Plate (6 distinct grammars: UMAP zoom, alluvial flow, dot matrix, half-violin, cohort heatmap, scaling zoom)
-![Iteration 3 Nature-caliber Multi-Panel Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_iter3_nature_plate.png)
+Each figure below was generated end-to-end by an isolated coding agent given **only raw synthetic CSV files, 1 natural-language prompt, and public `AgentFigureGallery` (`SKILL.md` + `~/.agentfiguregallery/` + `agentfiguregallery inspect`)** — zero manual code edits.
 
-#### 2. Genomics &amp; Clinical Translation (zero chart-type overlap: Manhattan, polar radar, Kaplan-Meier + at-risk table, 6-cohort KDE ridge plot, volcano)
-![5-Grammar Genomics and Clinical Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_genomics.png)
+#### 1. Spatial Transcriptomics (`2+3` Asymmetric 5-Panel Magazine Grid · 3 inspect rounds → `0 FIX / 0 WARN`)
+> **Prompt** *(translated verbatim)*: *"Using `AgentFigureGallery` and `~/.agentfiguregallery/LIVING_STYLE_GUIDE.md`, read the 6 CSVs in `data/` and build a Nature-style 5-panel spatial transcriptomics figure in an asymmetric `2+3` magazine layout (top 62%/38%: 1,400-cell tissue niche map with ROI box + zoomed ligand-receptor adjacency network; bottom 3 equal panels: tumor-boundary expression gradients, Moran's I SVG screen, and 5×5 niche adjacency Z-score matrix). Run `agentfiguregallery inspect` until clean and export 300 DPI PNG + PDF."*
 
-#### 3. Condensed-Matter Physics (asymmetric hero + sidebar: 2D phase contour diagram, ROC/PR curves, stacked composition bar, paired slopegraph)
-![Asymmetric Hero-Left Quantum Phase Diagram Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_physics.png)
+![Verified Blind Run: Spatial Transcriptomics 2+3 Layout](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_spatial.png?v=4)
 
-> More disciplines (Neuroscience electrophysiology, Structural Biology PAE/DMS, ML Scaling IsoFLOPs, Spatial Transcriptomics, Catalysis &amp; Operando Raman): [browse all 8 disciplines interactively →](https://dsadd4.github.io/AgentFigureGallery/)
+#### 2. Neuroscience Electrophysiology (`1+3` Top Full-Width Banner + 3 Bottom Columns · 2 inspect rounds → `0 FIX / 0 WARN`)
+> **Prompt** *(translated verbatim)*: *"Using `AgentFigureGallery` and `~/.agentfiguregallery/LIVING_STYLE_GUIDE.md`, read the 4 CSVs in `data/` and build a Nature-style `1+3` electrophysiology figure (top full-width Go vs No-Go spike raster + overlaid PSTH; bottom 3 columns: LFP wavelet spectrogram, decision latent-space trajectories, and 8-region circular functional connectome). Run `agentfiguregallery inspect` until clean and export 300 DPI PNG + PDF."*
+
+![Verified Blind Run: Neuroscience 1+3 Layout](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_neuro.png?v=4)
+
+#### 3. Condensed-Matter Quantum Physics (`Hero-Left + 3 Stacked Right Sidebar` · 3 inspect rounds → `0 FIX / 0 WARN`)
+> **Prompt** *(translated verbatim)*: *"Using `AgentFigureGallery` and `~/.agentfiguregallery/LIVING_STYLE_GUIDE.md`, read the 4 CSVs in `data/` and build an asymmetric `Hero-Left + 3 stacked right sidebar` quantum physics figure (full-height 2D superconducting phase diagram on the left; classifier ROC, stacked phase volume composition bars, and paired annealing $T_c$ slopegraph stacked on the right). Run `agentfiguregallery inspect` until clean and export 300 DPI PNG + PDF."*
+
+![Verified Blind Run: Quantum Physics Hero-Left Layout](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_physics.png?v=4)
+
+#### 4. Genomics &amp; Clinical Translation (`2×2` Wide-Left + Kaplan-Meier Risk Table · 2 inspect rounds → `0 FIX / 0 WARN`)
+> **Prompt** *(translated verbatim)*: *"Using `AgentFigureGallery` and `~/.agentfiguregallery/LIVING_STYLE_GUIDE.md`, read the 4 CSVs in `data/` and build a Nature-style 4-panel genomics figure (genome-wide Manhattan scan, pathway polar radar, 3-stratum Kaplan-Meier survival curves with bottom number-at-risk table, and differential expression volcano). Run `agentfiguregallery inspect` until clean and export 300 DPI PNG + PDF."*
+
+![Verified Blind Run: Genomics and Clinical Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_genomics.png?v=4)
+
+> More verified blind runs (**ML Scaling IsoFLOPs**, **Electrocatalysis &amp; Operando Raman**) + **Immunology 6-Panel** and **Structural Biology**: [browse all 9 interactive plates with exact prompts on GitHub Pages →](https://dsadd4.github.io/AgentFigureGallery/)
 
 </details>
 

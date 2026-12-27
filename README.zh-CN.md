@@ -20,18 +20,31 @@ AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考
 > *输入：在本地数据目录里给 Claude Code / Codex 一句作图指令（无需手写画图代码）→ Agent 自动查 16k 参考、读 `~/.agentfiguregallery/` 偏好记忆、现场写并运行 Python / Matplotlib 脚本并经 `agentfiguregallery inspect` 巡检修正 → 输出：可复现脚本 + 300 DPI PNG 与可编辑 PDF。上图为同一份纯合成数据历经 3 轮真实偏好迭代对比。[查看完整高清第 3 轮成品、真实进化日志与一键复现脚本 →](examples/self_evolution_showcase/README.md)*
 
 <details>
-<summary><strong>点击展开查看 8 大科研学科高清实出图（100% 合成数据，不锁固定模板 — <a href="https://dsadd4.github.io/AgentFigureGallery/">前往在线画廊切换全部 9 组原图</a>）</strong></summary>
+<summary><strong>点击展开查看 4 种迥异期刊版式的真实隔离盲跑成品（原始 CSV + 1 句真实指令 → 零人工改图，全部 0 FIX / 0 WARN）</strong></summary>
 
-#### 1. 免疫学第 3 轮 6 面板成品（流形放大、冲积流、点阵、半小提琴、队列热图、缩放曲线）
-![第 3 轮顶刊级 6 面板成品图](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_iter3_nature_plate.png)
+以下每张图均由严格隔离的新建独立 Agent 仅读取**原始合成 CSV + 1 句真实指令 + 公开仓库 `SKILL.md` / `~/.agentfiguregallery/` / `agentfiguregallery inspect`** 端到端自动跑出，全程零人工改代码或调图。
 
-#### 2. 基因组与临床转化（与上图零图种重合：Manhattan 图、极坐标雷达、三分组 Kaplan-Meier + 风险表、6 队列双山脊图、火山图）
-![5 图种基因组与临床多面板实出图](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_genomics.png)
+#### 1. 空间转录组（`2+3` 上非对称 62%/38% + 下三等宽 5 面板杂志版式 · 3 轮自检修正 → `0 FIX / 0 WARN`）
+> **真实输入指令**：*「使用 AgentFigureGallery 和 ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md，读取 data/ 下的 6 个 CSV（spatial_cells.csv、lr_nodes.csv、lr_edges.csv、boundary_gradients.csv、morans_svg.csv、niche_enrichment.csv），采用「上 2 非对称（左 62% + 右 38%）+ 下 3 等宽」的 5 面板杂志版式画一张 Nature 风格空间转录组主图……跑完 agentfiguregallery inspect 修干净所有问题后输出 300 DPI PNG 和 PDF。」*
 
-#### 3. 凝聚态物理非对称版式（左大右小：二维超导相图等高线、ROC/PR 曲线、堆叠组分柱、配对斜率图）
-![二维量子相图与右侧分析栏实出图](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_physics.png)
+![真实盲跑：空间转录组 2+3 五面板杂志版式](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_spatial.png?v=4)
 
-> 更多学科（神经电生理、结构生物 PAE/DMS、大模型缩放 IsoFLOPs、空间转录组、电催化与原位拉曼）：[在线免安装浏览全部 8 学科原图 →](https://dsadd4.github.io/AgentFigureGallery/)
+#### 2. 神经电生理与脑网络（`1+3` 上通栏宽图 + 下三并列子图 · 2 轮自检修正 → `0 FIX / 0 WARN`）
+> **真实输入指令**：*「使用 AgentFigureGallery 和 ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md，读取 data/ 下的 4 个 CSV（spike_raster.csv、lfp_spectrogram.csv、latent_trajectories.csv、connectome_edges.csv），采用「上 1 宽幅主图 + 下 3 并列子图」的非 2×2 布局画一张 Nature 风格神经电生理主图……跑完 agentfiguregallery inspect 修干净所有问题后输出 300 DPI PNG 和 PDF。」*
+
+![真实盲跑：神经电生理 1+3 版式](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_neuro.png?v=4)
+
+#### 3. 凝聚态量子物理（`Hero-Left + 3` 左满高大主图 + 右纵向三栏 · 3 轮自检修正 → `0 FIX / 0 WARN`）
+> **真实输入指令**：*「使用 AgentFigureGallery 和 ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md，读取 data/ 下的 4 个 CSV（phase_diagram.csv、classifier_roc_pr.csv、phase_composition.csv、annealing_tc_pairs.csv），采用「左侧大主图占满整高 + 右侧纵向 3 栏」的非对称布局画一张 Nature 风格凝聚态量子物理主图……跑完 agentfiguregallery inspect 修干净所有问题后输出 300 DPI PNG 和 PDF。」*
+
+![真实盲跑：凝聚态量子物理左大右三栏版式](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_physics.png?v=4)
+
+#### 4. 基因组与临床转化（`2×2` + Kaplan-Meier 底部风险人数表 · 2 轮自检修正 → `0 FIX / 0 WARN`）
+> **真实输入指令**：*「使用 AgentFigureGallery 和 ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md，读取 data/ 下的 4 个 CSV（gwas_hits.csv、pathway_radar.csv、survival_cohort.csv、deg_volcano.csv），画一张 Nature 风格 4 面板基因组与临床主图……跑完 agentfiguregallery inspect 修干净所有问题后输出 300 DPI PNG 和 PDF。」*
+
+![真实盲跑：基因组与临床转化 4 面板主图](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_genomics.png?v=4)
+
+> 更多真实盲跑（**大模型缩放 IsoFLOPs**、**电催化与原位拉曼光谱**）及 **免疫学 6 面板 / 结构生物**：[前往在线画廊切换查看全部 9 组原图与对应指令 →](https://dsadd4.github.io/AgentFigureGallery/)
 
 </details>
 

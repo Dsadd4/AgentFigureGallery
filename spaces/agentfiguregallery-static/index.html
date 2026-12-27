@@ -50,20 +50,20 @@
           <div class="stage-bar">
             <div class="stage-tabs" role="tablist">
               <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-view="hero">3-Iteration Evolution</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="spatial">Spatial Omics (2+3)</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="neuro">Neuroscience (1+3)</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="physics">Quantum Physics (Hero-Left)</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="genomics">Genomics (2&times;2)</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="ml">ML Scaling (2&times;2)</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="chemistry">Catalysis (2&times;2)</button>
               <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="plate">Immunology (6-Panel)</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="genomics">Genomics</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="neuro">Neuroscience</button>
               <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="structbio">Structural Bio</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="ml">ML Scaling</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="spatial">Spatial Omics</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="chemistry">Catalysis</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="physics">Quantum Physics</button>
             </div>
             <span class="stage-caption">100% synthetic &middot; click figure to zoom</span>
           </div>
           <div class="stage-prompt" aria-live="polite">
-            <span class="stage-prompt-label">Agent Prompt</span>
-            <span id="stagePromptText">&ldquo;Use AgentFigureGallery on the single-cell data here: compare Prompt-only vs Iteration 1 reference-guided vs Iteration 3 (6 distinct panels styled by ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md). Export 300 DPI PNG + PDF.&rdquo;</span>
+            <span class="stage-prompt-label" id="stagePromptLabel">Evolution Trace</span>
+            <span id="stagePromptText">Same synthetic dataset across 3 preference iterations (Prompt-only &rarr; Iteration 1 reference-guided &rarr; Iteration 3 styled by ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md). Reproducible script in examples/self_evolution_showcase/.</span>
           </div>
           <figure class="hero-media">
             <img
@@ -229,53 +229,63 @@
 
     <script>
       const stageImg = document.getElementById("stageImage");
+      const stagePromptLabel = document.getElementById("stagePromptLabel");
       const stagePromptText = document.getElementById("stagePromptText");
       const stageTabs = document.querySelectorAll(".stage-tab");
       const VIEWS = {
         hero: {
           src: "assets/showcase_evolution_hero.png",
           alt: "Prompt-only to Iteration 3 self-evolution showcase",
-          prompt: "“Use AgentFigureGallery on the single-cell data here: compare Prompt-only vs Iteration 1 reference-guided vs Iteration 3 (6 distinct panels styled by ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md). Export 300 DPI PNG + PDF.”",
+          label: "Evolution Trace",
+          prompt: "Same synthetic dataset across 3 preference iterations (Prompt-only → Iteration 1 reference-guided → Iteration 3 styled by ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md). Reproducible script in examples/self_evolution_showcase/.",
+        },
+        spatial: {
+          src: "assets/showcase_layout_spatial.png?v=4",
+          alt: "Verified blind-run spatial transcriptomics 2+3 magazine plate (1,400-cell tissue niche map, zoomed L-R interaction graph, tumor boundary gradients, Moran's I screen, 5x5 niche enrichment heatmap)",
+          label: "Verified Blind Run · 3 inspect rounds",
+          prompt: "Verbatim prompt (raw 6 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 6 CSVs in data/ and build a Nature-style 5-panel spatial transcriptomics figure in an asymmetric 2+3 layout (top 62%/38%: 1,400-cell tissue map with ROI + zoomed L–R adjacency network; bottom 3 panels: boundary gradients, Moran’s I screen, 5×5 niche enrichment Z-score matrix). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
+        },
+        neuro: {
+          src: "assets/showcase_layout_neuro.png?v=4",
+          alt: "Verified blind-run neuroscience 1+3 layout (top full-width Go vs No-Go spike raster + PSTH; bottom 3 columns: LFP wavelet spectrogram, latent decision trajectories, 8-region circular connectome)",
+          label: "Verified Blind Run · 2 inspect rounds",
+          prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build a Nature-style 1+3 electrophysiology figure (top full-width Go vs No-Go spike raster + overlaid PSTH; bottom 3 columns: LFP wavelet spectrogram, latent decision trajectories, 8-region circular connectome). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
+        },
+        physics: {
+          src: "assets/showcase_layout_physics.png?v=4",
+          alt: "Verified blind-run quantum physics Hero-Left + 3 stacked sidebar layout (2D superconducting dome phase diagram, ROC curves, stacked phase composition bars, paired annealing Tc slopegraph)",
+          label: "Verified Blind Run · 3 inspect rounds",
+          prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build an asymmetric Hero-Left + 3 stacked right sidebar quantum physics figure (full-height 2D superconducting phase diagram on the left; classifier ROC, stacked phase volume composition bars, and paired annealing Tc slopegraph on the right). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
+        },
+        genomics: {
+          src: "assets/showcase_layout_genomics.png?v=4",
+          alt: "Verified blind-run genomics 2x2 plate (Manhattan scan, microglial pathway polar radar, 3-stratum Kaplan-Meier with at-risk table, DEG volcano)",
+          label: "Verified Blind Run · 2 inspect rounds",
+          prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build a Nature-style 4-panel genomics figure (genome-wide Manhattan scan, pathway polar radar, 3-stratum Kaplan-Meier survival curves with bottom number-at-risk table, and differential expression volcano). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
+        },
+        ml: {
+          src: "assets/showcase_layout_ml.png?v=4",
+          alt: "Verified blind-run ML scaling 2x2 plate (Chinchilla IsoFLOPs contour, 12x16 induction-head heatmap with marginals, calibration reliability with histogram, latency-accuracy Pareto frontier)",
+          label: "Verified Blind Run · 4 inspect rounds",
+          prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build a Nature-style 4-panel LLM scaling & interpretability figure (IsoFLOPs contours, layer×head attention heatmap, calibration reliability curve, and inference latency-accuracy Pareto frontier). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
+        },
+        chemistry: {
+          src: "assets/showcase_layout_chemistry.png?v=4",
+          alt: "Verified blind-run electrocatalysis 2x2 plate (DFT free-energy pathway, stacked offset operando Raman spectra, 2D Sabatier volcano, 100h dual-axis stability)",
+          label: "Verified Blind Run · 2 inspect rounds",
+          prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build a Nature-style 4-panel electrocatalysis figure (DFT free-energy pathway, stacked offset operando Raman spectra, 2D Sabatier activity volcano, and 100-hour dual-axis electrolysis stability). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
         },
         plate: {
           src: "assets/showcase_iter3_nature_plate.png",
           alt: "Full-resolution Iteration 3 Nature-caliber 6-panel synthetic figure",
-          prompt: "“Use AgentFigureGallery with my LIVING_STYLE_GUIDE.md to plot a 6-panel immunology figure: UMAP transition zoom, niche alluvial flow, pathway dot matrix, dose half-violin, cohort annotated heatmap, and scaling zoom. Export 300 DPI PNG + PDF.”",
-        },
-        genomics: {
-          src: "assets/showcase_layout_genomics.png",
-          alt: "Genomics and clinical translation plate (Manhattan, polar radar, 3-stratum Kaplan-Meier with at-risk table, 6-cohort KDE ridge plot, volcano)",
-          prompt: "“Use AgentFigureGallery to plot a 5-panel genomics figure: Manhattan + polar radar on top; 3-stratum Kaplan-Meier with at-risk table + 6-cohort KDE ridge + volcano below. Export 300 DPI PNG + PDF.”",
-        },
-        neuro: {
-          src: "assets/showcase_layout_neuro.png",
-          alt: "Neuroscience electrophysiology plate (spike raster/PSTH, LFP wavelet spectrogram, latent state-space trajectories, circular functional connectome)",
-          prompt: "“Use AgentFigureGallery to plot a 4-panel electrophysiology figure: multi-trial spike raster with PSTH, LFP wavelet spectrogram, latent decision trajectories, and a circular functional connectome. Export 300 DPI PNG + PDF.”",
+          label: "Reference Plate · Iter 3",
+          prompt: "Iteration 3 multi-panel immunology reference plate built with FigureCanvas + taste_tokens.json (6 distinct grammars, 2 zoom insets, cohort annotated heatmap; reproducible in examples/self_evolution_showcase/).",
         },
         structbio: {
           src: "assets/showcase_layout_structbio.png",
-          alt: "Structural biology and protein engineering plate (PAE matrix, 20x26 deep mutational scanning heatmap, pLDDT secondary-structure track, stability-affinity Pareto frontier)",
-          prompt: "“Use AgentFigureGallery to plot a 4-panel protein engineering figure: PAE error matrix, 20×26 DMS heatmap, pLDDT + secondary-structure track, and ΔΔG stability-affinity Pareto frontier. Export 300 DPI PNG + PDF.”",
-        },
-        ml: {
-          src: "assets/showcase_layout_ml.png",
-          alt: "Machine learning scaling and interpretability plate (Chinchilla IsoFLOPs contour, layer-by-head induction heatmap, calibration reliability, latency-accuracy Pareto)",
-          prompt: "“Use AgentFigureGallery to plot a 4-panel LLM scaling figure: Chinchilla IsoFLOPs contour, layer×head attention heatmap with marginals, calibration curve, and latency-accuracy Pareto frontier. Export 300 DPI PNG + PDF.”",
-        },
-        spatial: {
-          src: "assets/showcase_layout_spatial.png",
-          alt: "Spatial transcriptomics plate (tissue niche map, zoomed ligand-receptor interaction graph, tumor boundary distance gradients, Moran's I SVG screen)",
-          prompt: "“Use AgentFigureGallery to plot a 4-panel spatial transcriptomics figure: 1,400-cell tissue niche map, zoomed ligand-receptor graph, tumor boundary distance gradients, and Moran’s I screen. Export 300 DPI PNG + PDF.”",
-        },
-        chemistry: {
-          src: "assets/showcase_layout_chemistry.png",
-          alt: "Catalysis and spectroscopy plate (DFT free-energy pathway, operando Raman offset spectra, 2D Sabatier activity volcano, 100-hour stability)",
-          prompt: "“Use AgentFigureGallery to plot a 4-panel electrocatalysis figure: DFT free-energy pathway, offset operando Raman spectra, 2D Sabatier activity volcano, and 100-hour electrolysis stability. Export 300 DPI PNG + PDF.”",
-        },
-        physics: {
-          src: "assets/showcase_layout_physics.png",
-          alt: "Asymmetric hero-left quantum phase diagram with right-sidebar ROC/PR, stacked composition bar, and paired slopegraph",
-          prompt: "“Use AgentFigureGallery with an asymmetric hero-left layout: 2D superconducting phase contour diagram on the left; ROC/PR, stacked phase composition bar, and paired annealing Tc slopegraph stacked on the right. Export 300 DPI PNG + PDF.”",
+          alt: "Structural biology and protein engineering reference plate (PAE matrix, 20x26 deep mutational scanning heatmap, pLDDT secondary-structure track, stability-affinity Pareto frontier)",
+          label: "Reference Plate",
+          prompt: "Structural biology & protein engineering reference plate built with FigureCanvas + taste_tokens.json + inspect (PAE error matrix, 20×26 DMS heatmap, pLDDT/secondary-structure track, ΔΔG Pareto frontier; 0 FIX / 0 WARN).",
         },
       };
       stageTabs.forEach((btn) => {
@@ -289,6 +299,7 @@
           const v = VIEWS[btn.dataset.view];
           stageImg.src = v.src;
           stageImg.alt = v.alt;
+          stagePromptLabel.textContent = v.label;
           stagePromptText.textContent = v.prompt;
         });
       });
