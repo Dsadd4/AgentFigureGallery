@@ -17,7 +17,7 @@ AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考
 
 ![初始直出到第 3 轮审美进化效果对比](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_evolution_hero.png?v=3)
 
-> *代码执行闭环：检索 16k 公开参考 → 读取 `~/.agentfiguregallery/LIVING_STYLE_GUIDE.md` 与 `taste_tokens.json` → 生成并运行 Python / Matplotlib 脚本 → 执行 `agentfiguregallery inspect` 巡检修正并导出 300 DPI PNG + 可编辑 PDF。上图为同一份纯合成数据历经 3 轮真实偏好迭代对比。[查看完整高清第 3 轮成品、真实进化日志与一键复现脚本 →](examples/self_evolution_showcase/README.md)*
+> *输入：在本地数据目录里给 Claude Code / Codex 一句作图指令（无需手写画图代码）→ Agent 自动查 16k 参考、读 `~/.agentfiguregallery/` 偏好记忆、现场写并运行 Python / Matplotlib 脚本并经 `agentfiguregallery inspect` 巡检修正 → 输出：可复现脚本 + 300 DPI PNG 与可编辑 PDF。上图为同一份纯合成数据历经 3 轮真实偏好迭代对比。[查看完整高清第 3 轮成品、真实进化日志与一键复现脚本 →](examples/self_evolution_showcase/README.md)*
 
 <details>
 <summary><strong>点击展开查看 8 大科研学科高清实出图（100% 合成数据，不锁固定模板 — <a href="https://dsadd4.github.io/AgentFigureGallery/">前往在线画廊切换全部 9 组原图</a>）</strong></summary>

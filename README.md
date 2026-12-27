@@ -15,7 +15,7 @@ AgentFigureGallery brings together **16,341 visual figure references** primarily
 
 ![Prompt-only to Iteration 3 Self-Evolution Showcase](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_evolution_hero.png?v=3)
 
-> *Workflow: query 16k refs → load `~/.agentfiguregallery/LIVING_STYLE_GUIDE.md` + `taste_tokens.json` → generate & run Python/Matplotlib script → run `agentfiguregallery inspect` & patch until clean (300 DPI PNG + editable PDF). Shown above: the same synthetic dataset across 3 preference iterations (`Prompt-only` → `Iteration 1` → `Iteration 3`). [Inspect full-resolution plate, evolution trace & reproducible script →](examples/self_evolution_showcase/README.md)*
+> *Input: a 1-sentence plotting request to Claude Code / Codex inside a local data folder → Agent automatically queries 16k refs, loads `~/.agentfiguregallery/` taste memory, writes & runs Python/Matplotlib, and runs `agentfiguregallery inspect` until clean → Output: reproducible script + 300 DPI PNG & editable PDF. Shown above: synthetic data across 3 preference iterations. [Inspect full-resolution plate, evolution trace & reproducible script →](examples/self_evolution_showcase/README.md)*
 
 <details>
 <summary><strong>Click to inspect full-resolution outputs across 8 disciplines (100% synthetic, zero template lock-in — see all 9 interactive plates on <a href="https://dsadd4.github.io/AgentFigureGallery/">GitHub Pages</a>)</strong></summary>
