@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentfiguregallery"
-version = "0.2.0"
+version = "0.3.0"
 description = "Self-evolving visual taste memory and scientific plotting skill for Claude Code, Codex, Cursor, Antigravity, and other coding agents."
 readme = "README.md"
 requires-python = ">=3.10"

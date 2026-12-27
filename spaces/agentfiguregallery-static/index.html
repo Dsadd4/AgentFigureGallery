@@ -7,6 +7,11 @@
       name="description"
       content="AgentFigureGallery is a self-evolving visual taste memory and scientific plotting reference gallery for Claude Code, Codex, Cursor, Antigravity, and other coding agents."
     />
+    <meta property="og:title" content="AgentFigureGallery — Self-Evolving Visual Taste Memory" />
+    <meta property="og:description" content="16k+ Nature-style scientific figure references, self-evolving taste tokens, and automated post-render inspection for coding agents." />
+    <meta property="og:image" content="https://dsadd4.github.io/AgentFigureGallery/assets/agentfiguregallery-social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://dsadd4.github.io/AgentFigureGallery/assets/agentfiguregallery-social-preview.png" />
     <title>AgentFigureGallery — Self-Evolving Visual Taste Memory</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -15,7 +20,7 @@
       <a class="brand" href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">
         <span class="brand-badge">AFG</span>
         <span>AgentFigureGallery</span>
-        <span class="ver-pill">v0.2.0</span>
+        <span class="ver-pill">v0.3.0</span>
       </a>
       <nav class="nav-links">
         <a href="#evolution">Self-Evolution</a>
@@ -44,10 +49,12 @@
         <div class="stage-showcase">
           <div class="stage-bar">
             <div class="stage-tabs" role="tablist">
-              <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-view="hero">Prompt-only &rarr; Iteration 3 Evolution</button>
-              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="plate">Full-Res Iteration 3 Nature Plate</button>
+              <button type="button" role="tab" aria-selected="true" class="stage-tab active" data-view="hero">Prompt-only &rarr; Iteration 3</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="plate">6-Panel Nature Plate</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="clinical">Single-Col Clinical</button>
+              <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="physics">Hero + Sidebar Physics</button>
             </div>
-            <span class="stage-caption">100% synthetic reproducible benchmark &middot; click figure to inspect</span>
+            <span class="stage-caption">100% synthetic &middot; adapts to any journal layout &middot; click figure to zoom</span>
           </div>
           <figure class="hero-media">
             <img
@@ -222,6 +229,14 @@
         plate: {
           src: "assets/showcase_iter3_nature_plate.png",
           alt: "Full-resolution Iteration 3 Nature-caliber 6-panel synthetic figure",
+        },
+        clinical: {
+          src: "assets/showcase_layout_clinical.png",
+          alt: "Single-column portrait clinical figure (Kaplan-Meier survival, subgroup forest plot, volcano plot) rendered with FigureCanvas and taste_tokens.json",
+        },
+        physics: {
+          src: "assets/showcase_layout_physics.png",
+          alt: "Asymmetric hero-left quantum phase diagram with right-sidebar ROC/PR, stacked composition bar, and paired slopegraph",
         },
       };
       stageTabs.forEach((btn) => {

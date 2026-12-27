@@ -5,7 +5,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
-[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-2563eb.svg)](docs/releases/v0.2.0.md)
+[![Release v0.3.0](https://img.shields.io/badge/release-v0.3.0-2563eb.svg)](docs/releases/v0.3.0.md)
 [![Full KB](https://img.shields.io/badge/full--public-16k%2B%20references-0f766e.svg)](docs/REMOTE_FULL_VALIDATION.md)
 [![Live Showcase](https://img.shields.io/badge/Live%20Showcase-GitHub%20Pages-111827.svg)](https://dsadd4.github.io/AgentFigureGallery/)
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-dataset-ffcc00.svg)](https://huggingface.co/datasets/dsadd4/AgentFigureGallery)
