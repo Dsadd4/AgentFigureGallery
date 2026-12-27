@@ -18,9 +18,16 @@ AgentFigureGallery brings together **16,341 visual figure references** primarily
 > *Same synthetic dataset across 3 real preference iterations — from `Prompt-only` baseline to `Iteration 1` (reference-guided) to `Iteration 3` (6 distinct chart grammars, zero scatter repetition, 2 zoom insets, and cohort annotated heatmap guided by the evolved `LIVING_STYLE_GUIDE.md`). [Inspect full-resolution plate, real evolution trace & reproducible script →](examples/self_evolution_showcase/README.md)*
 
 <details>
-<summary><strong>Click to inspect the full-resolution Iteration 3 multi-panel showcase (100% synthetic, reproducible)</strong></summary>
+<summary><strong>Click to inspect full-resolution outputs across 3 domains &amp; 15+ distinct chart grammars (100% synthetic, not locked to one template)</strong></summary>
 
+#### 1. Iteration 3 Immunology Plate (6 distinct grammars: UMAP zoom, alluvial flow, dot matrix, half-violin, cohort heatmap, scaling zoom)
 ![Iteration 3 Nature-caliber Multi-Panel Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_iter3_nature_plate.png)
+
+#### 2. Genomics &amp; Clinical Translation (zero chart-type overlap: Manhattan, polar radar, Kaplan-Meier + at-risk table, 6-cohort KDE ridge plot, volcano)
+![5-Grammar Genomics and Clinical Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_genomics.png)
+
+#### 3. Condensed-Matter Physics (asymmetric hero + sidebar: 2D phase contour diagram, ROC/PR curves, stacked composition bar, paired slopegraph)
+![Asymmetric Hero-Left Quantum Phase Diagram Plate](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_physics.png)
 
 </details>
 

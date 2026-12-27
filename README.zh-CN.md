@@ -20,9 +20,16 @@ AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考
 > *同一份纯合成数据历经 3 轮真实偏好迭代对比：从 `初始直出 (Prompt-only)` → `第 1 轮 (参考引导)` → `第 3 轮 (审美进化)`——6 种互不重复的顶刊图型、保留精致圆点轮廓质感、2 处全景放大嵌套与全体样本注释热图。[查看完整高清第 3 轮成品、真实进化日志与一键复现脚本 →](examples/self_evolution_showcase/README.md)*
 
 <details>
-<summary><strong>点击展开查看完整高清第 3 轮顶刊多面板示范样本（100% 合成数据，可一键复现）</strong></summary>
+<summary><strong>点击展开查看 3 个学科、15+ 互不重复图种的高清实出图（100% 合成数据，不锁固定模板）</strong></summary>
 
+#### 1. 免疫学第 3 轮 6 面板成品（流形放大、冲积流、点阵、半小提琴、队列热图、缩放曲线）
 ![第 3 轮顶刊级 6 面板成品图](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_iter3_nature_plate.png)
+
+#### 2. 基因组与临床转化（与上图零图种重合：Manhattan 图、极坐标雷达、三分组 Kaplan-Meier + 风险表、6 队列双山脊图、火山图）
+![5 图种基因组与临床多面板实出图](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_genomics.png)
+
+#### 3. 凝聚态物理非对称版式（左大右小：二维超导相图等高线、ROC/PR 曲线、堆叠组分柱、配对斜率图）
+![二维量子相图与右侧分析栏实出图](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_layout_physics.png)
 
 </details>
 
