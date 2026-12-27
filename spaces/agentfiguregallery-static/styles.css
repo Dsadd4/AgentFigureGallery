@@ -238,6 +238,29 @@ h2 {
   color: var(--muted);
 }
 
+.stage-prompt {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #ffffff;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink);
+  text-align: left;
+}
+
+.stage-prompt-label {
+  flex: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .hero-media {
   margin: 0;
   padding: 14px;

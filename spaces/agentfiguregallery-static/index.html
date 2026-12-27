@@ -59,7 +59,11 @@
               <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="chemistry">Catalysis</button>
               <button type="button" role="tab" aria-selected="false" class="stage-tab" data-view="physics">Quantum Physics</button>
             </div>
-            <span class="stage-caption">1-sentence prompt + local data &rarr; Agent writes &amp; runs Matplotlib + inspect loop &middot; 100% synthetic &middot; click to zoom</span>
+            <span class="stage-caption">100% synthetic &middot; click figure to zoom</span>
+          </div>
+          <div class="stage-prompt" aria-live="polite">
+            <span class="stage-prompt-label">Agent Prompt</span>
+            <span id="stagePromptText">&ldquo;Use AgentFigureGallery on the single-cell data here: compare Prompt-only vs Iteration 1 reference-guided vs Iteration 3 (6 distinct panels styled by ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md). Export 300 DPI PNG + PDF.&rdquo;</span>
           </div>
           <figure class="hero-media">
             <img
@@ -225,43 +229,53 @@
 
     <script>
       const stageImg = document.getElementById("stageImage");
+      const stagePromptText = document.getElementById("stagePromptText");
       const stageTabs = document.querySelectorAll(".stage-tab");
       const VIEWS = {
         hero: {
           src: "assets/showcase_evolution_hero.png",
           alt: "Prompt-only to Iteration 3 self-evolution showcase",
+          prompt: "“Use AgentFigureGallery on the single-cell data here: compare Prompt-only vs Iteration 1 reference-guided vs Iteration 3 (6 distinct panels styled by ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md). Export 300 DPI PNG + PDF.”",
         },
         plate: {
           src: "assets/showcase_iter3_nature_plate.png",
           alt: "Full-resolution Iteration 3 Nature-caliber 6-panel synthetic figure",
+          prompt: "“Use AgentFigureGallery with my LIVING_STYLE_GUIDE.md to plot a 6-panel immunology figure: UMAP transition zoom, niche alluvial flow, pathway dot matrix, dose half-violin, cohort annotated heatmap, and scaling zoom. Export 300 DPI PNG + PDF.”",
         },
         genomics: {
           src: "assets/showcase_layout_genomics.png",
           alt: "Genomics and clinical translation plate (Manhattan, polar radar, 3-stratum Kaplan-Meier with at-risk table, 6-cohort KDE ridge plot, volcano)",
+          prompt: "“Use AgentFigureGallery to plot a 5-panel genomics figure: Manhattan + polar radar on top; 3-stratum Kaplan-Meier with at-risk table + 6-cohort KDE ridge + volcano below. Export 300 DPI PNG + PDF.”",
         },
         neuro: {
           src: "assets/showcase_layout_neuro.png",
           alt: "Neuroscience electrophysiology plate (spike raster/PSTH, LFP wavelet spectrogram, latent state-space trajectories, circular functional connectome)",
+          prompt: "“Use AgentFigureGallery to plot a 4-panel electrophysiology figure: multi-trial spike raster with PSTH, LFP wavelet spectrogram, latent decision trajectories, and a circular functional connectome. Export 300 DPI PNG + PDF.”",
         },
         structbio: {
           src: "assets/showcase_layout_structbio.png",
           alt: "Structural biology and protein engineering plate (PAE matrix, 20x26 deep mutational scanning heatmap, pLDDT secondary-structure track, stability-affinity Pareto frontier)",
+          prompt: "“Use AgentFigureGallery to plot a 4-panel protein engineering figure: PAE error matrix, 20×26 DMS heatmap, pLDDT + secondary-structure track, and ΔΔG stability-affinity Pareto frontier. Export 300 DPI PNG + PDF.”",
         },
         ml: {
           src: "assets/showcase_layout_ml.png",
           alt: "Machine learning scaling and interpretability plate (Chinchilla IsoFLOPs contour, layer-by-head induction heatmap, calibration reliability, latency-accuracy Pareto)",
+          prompt: "“Use AgentFigureGallery to plot a 4-panel LLM scaling figure: Chinchilla IsoFLOPs contour, layer×head attention heatmap with marginals, calibration curve, and latency-accuracy Pareto frontier. Export 300 DPI PNG + PDF.”",
         },
         spatial: {
           src: "assets/showcase_layout_spatial.png",
           alt: "Spatial transcriptomics plate (tissue niche map, zoomed ligand-receptor interaction graph, tumor boundary distance gradients, Moran's I SVG screen)",
+          prompt: "“Use AgentFigureGallery to plot a 4-panel spatial transcriptomics figure: 1,400-cell tissue niche map, zoomed ligand-receptor graph, tumor boundary distance gradients, and Moran’s I screen. Export 300 DPI PNG + PDF.”",
         },
         chemistry: {
           src: "assets/showcase_layout_chemistry.png",
           alt: "Catalysis and spectroscopy plate (DFT free-energy pathway, operando Raman offset spectra, 2D Sabatier activity volcano, 100-hour stability)",
+          prompt: "“Use AgentFigureGallery to plot a 4-panel electrocatalysis figure: DFT free-energy pathway, offset operando Raman spectra, 2D Sabatier activity volcano, and 100-hour electrolysis stability. Export 300 DPI PNG + PDF.”",
         },
         physics: {
           src: "assets/showcase_layout_physics.png",
           alt: "Asymmetric hero-left quantum phase diagram with right-sidebar ROC/PR, stacked composition bar, and paired slopegraph",
+          prompt: "“Use AgentFigureGallery with an asymmetric hero-left layout: 2D superconducting phase contour diagram on the left; ROC/PR, stacked phase composition bar, and paired annealing Tc slopegraph stacked on the right. Export 300 DPI PNG + PDF.”",
         },
       };
       stageTabs.forEach((btn) => {
@@ -275,6 +289,7 @@
           const v = VIEWS[btn.dataset.view];
           stageImg.src = v.src;
           stageImg.alt = v.alt;
+          stagePromptText.textContent = v.prompt;
         });
       });
 
