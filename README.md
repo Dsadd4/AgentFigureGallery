@@ -13,7 +13,7 @@
 **Self-evolving visual taste memory for scientific plotting agents.**  
 AgentFigureGallery brings together **16,341 visual figure references** primarily from *Nature* and its sister journals alongside open-source plotting code, learns your personal aesthetic preferences over time, and continuously evolves how **Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, and Windsurf** design publication-ready figures.
 
-![Prompt-only to Iteration 3 Self-Evolution Showcase](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_evolution_hero.png)
+![Prompt-only to Iteration 3 Self-Evolution Showcase](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_evolution_hero.png?v=3)
 
 > *Same synthetic dataset across 3 real preference iterations — from `Prompt-only` baseline to `Iteration 1` (reference-guided) to `Iteration 3` (6 distinct chart grammars, zero scatter repetition, 2 zoom insets, and cohort annotated heatmap guided by the evolved `LIVING_STYLE_GUIDE.md`). [Inspect full-resolution plate, real evolution trace & reproducible script →](examples/self_evolution_showcase/README.md)*
 

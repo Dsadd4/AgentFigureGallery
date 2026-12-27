@@ -15,7 +15,7 @@ AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考
 
 > 本页为简体中文入口；英文 [README.md](README.md) 为默认主文档。
 
-![初始直出到第 3 轮审美进化效果对比](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_evolution_hero.png)
+![初始直出到第 3 轮审美进化效果对比](https://dsadd4.github.io/AgentFigureGallery/assets/showcase_evolution_hero.png?v=3)
 
 > *同一份纯合成数据历经 3 轮真实偏好迭代对比：从 `初始直出 (Prompt-only)` → `第 1 轮 (参考引导)` → `第 3 轮 (审美进化)`——6 种互不重复的顶刊图型、保留精致圆点轮廓质感、2 处全景放大嵌套与全体样本注释热图。[查看完整高清第 3 轮成品、真实进化日志与一键复现脚本 →](examples/self_evolution_showcase/README.md)*
 
