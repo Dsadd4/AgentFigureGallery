@@ -39,6 +39,9 @@
           <p class="hero-text">
             Built on <strong>16,341 visual figure references</strong> primarily from <em>Nature</em> and sister journals, AgentFigureGallery learns from every like, rejection, and post-plot verdict to continuously evolve your personal <code>LIVING_STYLE_GUIDE.md</code>.
           </p>
+          <p class="hero-thesis">
+            When intelligence grows strong enough, intricate algorithms and hand-crafted frameworks may no longer matter &mdash; yet curated resources and human preference remain the necessary conditions for self-evolution.
+          </p>
           <div class="hero-actions">
             <a class="button primary" href="https://github.com/Dsadd4/AgentFigureGallery" target="_blank" rel="noreferrer">Star on GitHub</a>
             <a class="button secondary" href="#install">Install in 1 Command</a>
@@ -65,12 +68,25 @@
             <span class="stage-prompt-label" id="stagePromptLabel">Evolution Trace</span>
             <span id="stagePromptText">Same synthetic dataset across 3 preference iterations (Prompt-only &rarr; Iteration 1 reference-guided &rarr; Iteration 3 styled by ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md). Reproducible script in examples/self_evolution_showcase/.</span>
           </div>
-          <figure class="hero-media">
+          <figure class="hero-media" id="stageMedia">
             <img
-              id="stageImage"
-              src="assets/showcase_evolution_hero.png"
+              class="stage-img active"
+              data-view="hero"
+              src="assets/thumbs/showcase_evolution_hero.webp"
+              data-full="assets/showcase_evolution_hero.png"
+              fetchpriority="high"
+              decoding="async"
               alt="Evolution from Prompt-only plot to Iteration 1 reference-guided plot to Iteration 3 taste-evolved 6-panel Nature-caliber figure"
             />
+            <img class="stage-img" data-view="spatial" data-src="assets/thumbs/showcase_layout_spatial.webp" data-full="assets/showcase_layout_spatial.png?v=4" decoding="async" alt="Verified blind-run spatial transcriptomics 2+3 magazine plate" />
+            <img class="stage-img" data-view="neuro" data-src="assets/thumbs/showcase_layout_neuro.webp" data-full="assets/showcase_layout_neuro.png?v=4" decoding="async" alt="Verified blind-run neuroscience 1+3 layout" />
+            <img class="stage-img" data-view="physics" data-src="assets/thumbs/showcase_layout_physics.webp" data-full="assets/showcase_layout_physics.png?v=4" decoding="async" alt="Verified blind-run quantum physics Hero-Left + 3 stacked sidebar layout" />
+            <img class="stage-img" data-view="genomics" data-src="assets/thumbs/showcase_layout_genomics.webp" data-full="assets/showcase_layout_genomics.png?v=4" decoding="async" alt="Verified blind-run genomics 2x2 plate" />
+            <img class="stage-img" data-view="ml" data-src="assets/thumbs/showcase_layout_ml.webp" data-full="assets/showcase_layout_ml.png?v=4" decoding="async" alt="Verified blind-run ML scaling 2x2 plate" />
+            <img class="stage-img" data-view="chemistry" data-src="assets/thumbs/showcase_layout_chemistry.webp" data-full="assets/showcase_layout_chemistry.png?v=4" decoding="async" alt="Verified blind-run electrocatalysis 2x2 plate" />
+            <img class="stage-img" data-view="plate" data-src="assets/thumbs/showcase_iter3_nature_plate.webp" data-full="assets/showcase_iter3_nature_plate.png" decoding="async" alt="Full-resolution Iteration 3 Nature-caliber 6-panel synthetic figure" />
+            <img class="stage-img" data-view="structbio" data-src="assets/thumbs/showcase_layout_structbio.webp" data-full="assets/showcase_layout_structbio.png" decoding="async" alt="Structural biology and protein engineering reference plate" />
+            <div class="stage-loader" aria-hidden="true">Loading figure preview&hellip;</div>
           </figure>
         </div>
       </section>
@@ -194,25 +210,57 @@
 
       <section class="examples">
         <div class="section-head">
-          <p class="eyebrow">Runnable Plot-Type Examples</p>
-          <h2>From single panels to composite plates</h2>
+          <p class="eyebrow">Layout Diversity &middot; Zero Template Lock-In</p>
+          <h2>Four distinct publication layouts &mdash; click any plate to zoom</h2>
         </div>
         <div class="example-grid">
           <article>
-            <img src="assets/examples/embedding_plot_example.png" alt="Embedding plot example" />
-            <h3>Embedding maps</h3>
+            <img
+              src="assets/thumbs/showcase_layout_spatial.webp"
+              data-full="assets/showcase_layout_spatial.png?v=4"
+              loading="lazy"
+              decoding="async"
+              class="zoomable-card"
+              alt="Spatial transcriptomics 2+3 magazine plate"
+            />
+            <h3>2+3 Asymmetric Magazine Grid (Spatial Omics)</h3>
+            <p>Verified blind run &middot; 5 panels, ROI-to-network zoom, 3 inspect rounds, 0 FIX / 0 WARN</p>
           </article>
           <article>
-            <img src="assets/examples/heatmap_matrix_example.png" alt="Heatmap matrix example" />
-            <h3>Heatmaps</h3>
+            <img
+              src="assets/thumbs/showcase_layout_neuro.webp"
+              data-full="assets/showcase_layout_neuro.png?v=4"
+              loading="lazy"
+              decoding="async"
+              class="zoomable-card"
+              alt="Neuroscience 1+3 top-banner layout"
+            />
+            <h3>1+3 Full-Width Top Banner (Neuroscience)</h3>
+            <p>Verified blind run &middot; wide spike raster/PSTH + spectrogram, trajectories &amp; connectome</p>
           </article>
           <article>
-            <img src="assets/examples/bar_chart_example.png" alt="Bar chart example" />
-            <h3>Benchmarks</h3>
+            <img
+              src="assets/thumbs/showcase_layout_physics.webp"
+              data-full="assets/showcase_layout_physics.png?v=4"
+              loading="lazy"
+              decoding="async"
+              class="zoomable-card"
+              alt="Quantum physics Hero-Left + 3 stacked sidebar layout"
+            />
+            <h3>Hero-Left + 3 Stacked Sidebar (Quantum Physics)</h3>
+            <p>Verified blind run &middot; full-height superconducting phase diagram + ROC, composition &amp; slopegraph</p>
           </article>
           <article>
-            <img src="assets/examples/multi_panel_figure_example.png" alt="Multi-panel figure example" />
-            <h3>Multi-panel figures</h3>
+            <img
+              src="assets/thumbs/showcase_iter3_nature_plate.webp"
+              data-full="assets/showcase_iter3_nature_plate.png"
+              loading="lazy"
+              decoding="async"
+              class="zoomable-card"
+              alt="Immunology 6-panel composite plate"
+            />
+            <h3>6-Panel Multi-Row Composite (Immunology)</h3>
+            <p>Iteration 3 reference plate &middot; UMAP zoom, alluvial flow, dot matrix, half-violin &amp; cohort heatmap</p>
           </article>
         </div>
       </section>
@@ -228,87 +276,128 @@
     </div>
 
     <script>
-      const stageImg = document.getElementById("stageImage");
+      const stageMedia = document.getElementById("stageMedia");
+      const stageImgs = new Map();
+      document.querySelectorAll(".stage-img").forEach((img) => {
+        stageImgs.set(img.dataset.view, img);
+      });
       const stagePromptLabel = document.getElementById("stagePromptLabel");
       const stagePromptText = document.getElementById("stagePromptText");
       const stageTabs = document.querySelectorAll(".stage-tab");
       const VIEWS = {
         hero: {
-          src: "assets/showcase_evolution_hero.png",
-          alt: "Prompt-only to Iteration 3 self-evolution showcase",
           label: "Evolution Trace",
           prompt: "Same synthetic dataset across 3 preference iterations (Prompt-only → Iteration 1 reference-guided → Iteration 3 styled by ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md). Reproducible script in examples/self_evolution_showcase/.",
         },
         spatial: {
-          src: "assets/showcase_layout_spatial.png?v=4",
-          alt: "Verified blind-run spatial transcriptomics 2+3 magazine plate (1,400-cell tissue niche map, zoomed L-R interaction graph, tumor boundary gradients, Moran's I screen, 5x5 niche enrichment heatmap)",
           label: "Verified Blind Run · 3 inspect rounds",
           prompt: "Verbatim prompt (raw 6 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 6 CSVs in data/ and build a Nature-style 5-panel spatial transcriptomics figure in an asymmetric 2+3 layout (top 62%/38%: 1,400-cell tissue map with ROI + zoomed L–R adjacency network; bottom 3 panels: boundary gradients, Moran’s I screen, 5×5 niche enrichment Z-score matrix). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
         },
         neuro: {
-          src: "assets/showcase_layout_neuro.png?v=4",
-          alt: "Verified blind-run neuroscience 1+3 layout (top full-width Go vs No-Go spike raster + PSTH; bottom 3 columns: LFP wavelet spectrogram, latent decision trajectories, 8-region circular connectome)",
           label: "Verified Blind Run · 2 inspect rounds",
           prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build a Nature-style 1+3 electrophysiology figure (top full-width Go vs No-Go spike raster + overlaid PSTH; bottom 3 columns: LFP wavelet spectrogram, latent decision trajectories, 8-region circular connectome). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
         },
         physics: {
-          src: "assets/showcase_layout_physics.png?v=4",
-          alt: "Verified blind-run quantum physics Hero-Left + 3 stacked sidebar layout (2D superconducting dome phase diagram, ROC curves, stacked phase composition bars, paired annealing Tc slopegraph)",
           label: "Verified Blind Run · 3 inspect rounds",
           prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build an asymmetric Hero-Left + 3 stacked right sidebar quantum physics figure (full-height 2D superconducting phase diagram on the left; classifier ROC, stacked phase volume composition bars, and paired annealing Tc slopegraph on the right). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
         },
         genomics: {
-          src: "assets/showcase_layout_genomics.png?v=4",
-          alt: "Verified blind-run genomics 2x2 plate (Manhattan scan, microglial pathway polar radar, 3-stratum Kaplan-Meier with at-risk table, DEG volcano)",
           label: "Verified Blind Run · 2 inspect rounds",
           prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build a Nature-style 4-panel genomics figure (genome-wide Manhattan scan, pathway polar radar, 3-stratum Kaplan-Meier survival curves with bottom number-at-risk table, and differential expression volcano). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
         },
         ml: {
-          src: "assets/showcase_layout_ml.png?v=4",
-          alt: "Verified blind-run ML scaling 2x2 plate (Chinchilla IsoFLOPs contour, 12x16 induction-head heatmap with marginals, calibration reliability with histogram, latency-accuracy Pareto frontier)",
           label: "Verified Blind Run · 4 inspect rounds",
           prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build a Nature-style 4-panel LLM scaling & interpretability figure (IsoFLOPs contours, layer×head attention heatmap, calibration reliability curve, and inference latency-accuracy Pareto frontier). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
         },
         chemistry: {
-          src: "assets/showcase_layout_chemistry.png?v=4",
-          alt: "Verified blind-run electrocatalysis 2x2 plate (DFT free-energy pathway, stacked offset operando Raman spectra, 2D Sabatier volcano, 100h dual-axis stability)",
           label: "Verified Blind Run · 2 inspect rounds",
           prompt: "Verbatim prompt (raw 4 CSVs → 0 manual edits, 0 FIX / 0 WARN): “Read the 4 CSVs in data/ and build a Nature-style 4-panel electrocatalysis figure (DFT free-energy pathway, stacked offset operando Raman spectra, 2D Sabatier activity volcano, and 100-hour dual-axis electrolysis stability). Run agentfiguregallery inspect until clean and export 300 DPI PNG + PDF.”",
         },
         plate: {
-          src: "assets/showcase_iter3_nature_plate.png",
-          alt: "Full-resolution Iteration 3 Nature-caliber 6-panel synthetic figure",
           label: "Reference Plate · Iter 3",
           prompt: "Iteration 3 multi-panel immunology reference plate built with FigureCanvas + taste_tokens.json (6 distinct grammars, 2 zoom insets, cohort annotated heatmap; reproducible in examples/self_evolution_showcase/).",
         },
         structbio: {
-          src: "assets/showcase_layout_structbio.png",
-          alt: "Structural biology and protein engineering reference plate (PAE matrix, 20x26 deep mutational scanning heatmap, pLDDT secondary-structure track, stability-affinity Pareto frontier)",
           label: "Reference Plate",
           prompt: "Structural biology & protein engineering reference plate built with FigureCanvas + taste_tokens.json + inspect (PAE error matrix, 20×26 DMS heatmap, pLDDT/secondary-structure track, ΔΔG Pareto frontier; 0 FIX / 0 WARN).",
         },
       };
+
+      function warmImage(viewKey) {
+        const img = stageImgs.get(viewKey);
+        if (!img) return null;
+        if (!img.getAttribute("src") && img.dataset.src) {
+          img.src = img.dataset.src;
+          if (img.decode) img.decode().catch(() => {});
+        }
+        return img;
+      }
+
+      // Preload & pre-decode all 8 other WebP previews (~1.1 MB total) right after first paint
+      const preloadAll = () => {
+        stageImgs.forEach((_, key) => {
+          if (key !== "hero") warmImage(key);
+        });
+      };
+      if (document.readyState === "complete") {
+        setTimeout(preloadAll, 120);
+      } else {
+        window.addEventListener("load", () => setTimeout(preloadAll, 120), { once: true });
+      }
+
+      let activeView = "hero";
       stageTabs.forEach((btn) => {
+        btn.addEventListener("pointerenter", () => warmImage(btn.dataset.view), { passive: true });
         btn.addEventListener("click", () => {
+          const key = btn.dataset.view;
+          activeView = key;
           stageTabs.forEach((b) => {
             b.classList.remove("active");
             b.setAttribute("aria-selected", "false");
           });
           btn.classList.add("active");
           btn.setAttribute("aria-selected", "true");
-          const v = VIEWS[btn.dataset.view];
-          stageImg.src = v.src;
-          stageImg.alt = v.alt;
+
+          const v = VIEWS[key];
           stagePromptLabel.textContent = v.label;
           stagePromptText.textContent = v.prompt;
+
+          const targetImg = warmImage(key);
+          stageImgs.forEach((im, k) => im.classList.toggle("active", k === key));
+          if (targetImg && (!targetImg.complete || targetImg.naturalWidth === 0)) {
+            stageMedia.classList.add("is-loading");
+            const done = () => {
+              if (activeView === key) stageMedia.classList.remove("is-loading");
+            };
+            targetImg.addEventListener("load", done, { once: true });
+            targetImg.addEventListener("error", done, { once: true });
+          } else {
+            stageMedia.classList.remove("is-loading");
+          }
         });
       });
 
       const lightbox = document.getElementById("lightbox");
       const lightboxImg = document.getElementById("lightboxImg");
-      stageImg.addEventListener("click", () => {
-        lightboxImg.src = stageImg.src;
+      function openLightbox(previewSrc, fullSrc, altText) {
+        lightboxImg.alt = altText || "Full resolution figure preview";
+        lightboxImg.src = previewSrc;
         lightbox.classList.remove("hidden");
+        if (fullSrc && fullSrc !== previewSrc) {
+          const hi = new Image();
+          hi.onload = () => {
+            if (!lightbox.classList.contains("hidden") && lightboxImg.src.endsWith(previewSrc.replace(/^\.?\//, ""))) {
+              lightboxImg.src = fullSrc;
+            }
+          };
+          hi.src = fullSrc;
+        }
+      }
+      stageImgs.forEach((img) => {
+        img.addEventListener("click", () => openLightbox(img.src, img.dataset.full, img.alt));
+      });
+      document.querySelectorAll(".zoomable-card").forEach((img) => {
+        img.addEventListener("click", () => openLightbox(img.src, img.dataset.full, img.alt));
       });
       const closeBox = () => lightbox.classList.add("hidden");
       document.getElementById("closeLightbox").addEventListener("click", closeBox);
