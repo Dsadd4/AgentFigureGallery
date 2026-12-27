@@ -675,18 +675,21 @@ def render_hero_evolution(data: dict, iter3_png: Path, out_hero: Path):
     fig = plt.figure(figsize=(W / 25.4, H / 25.4), dpi=300, facecolor="white")
 
     stages = [
-        (3.5, 56.0, "Prompt-only (Baseline)", "No references, no taste memory", "#8C3B44", "#FDF2F3"),
-        (64.5, 56.0, "Iteration 1 · Reference-guided", "First retrieval, single-panel draft", "#8A6118", "#FDF8EE"),
-        (125.5, 103.0, "Iteration 3 · Taste-Evolved", "After 3 rounds of preferences & Living Style Guide", "#1D356B", "#EFF4FB"),
+        (3.5, 56.0, "01", "Prompt-only (Baseline)", "No references, no taste memory", "#B55D66", "#1F2937"),
+        (64.5, 56.0, "02", "Iteration 1 · Reference-guided", "First retrieval, single-panel draft", "#B08234", "#1F2937"),
+        (125.5, 103.0, "03", "Iteration 3 · Taste-Evolved", "After 3 rounds of preferences & Living Style Guide", "#2F5AA8", "#1D356B"),
     ]
-    for sx, sw, title, sub, fg, bg in stages:
-        ax_h = mm_ax(fig, sx, 2.2, sw, 11.2, W, H)
+    for sx, sw, num, title, sub, accent, title_col in stages:
+        ax_h = mm_ax(fig, sx, 2.2, sw, 10.6, W, H)
         ax_h.axis("off")
-        ax_h.add_patch(FancyBboxPatch((0.008, 0.08), 0.984, 0.84, boxstyle="round,pad=0.0,rounding_size=0.08", fc=bg, ec=fg, lw=0.7))
-        ax_h.text(0.04, 0.67, title, fontsize=7.0, fontweight="bold", color=fg, va="center", ha="left")
-        ax_h.text(0.04, 0.29, sub, fontsize=5.6, color="#111111", va="center", ha="left")
-        ax_h.set_xlim(0, 1)
-        ax_h.set_ylim(0, 1)
+        ax_h.set_xlim(0, sw)
+        ax_h.set_ylim(0, 10.6)
+        # Clean editorial top accent rule + subtle bottom hairline (zero clunky boxes)
+        ax_h.add_patch(Rectangle((0.0, 9.85), sw, 0.72, fc=accent, ec="none"))
+        ax_h.plot([0.0, sw], [0.25, 0.25], color="#E5E7EB", lw=0.6)
+        ax_h.text(0.4, 6.65, f"{num}", fontsize=6.2, fontweight="bold", color=accent, va="center", ha="left")
+        ax_h.text(5.2, 6.65, title, fontsize=7.0, fontweight="bold", color=title_col, va="center", ha="left")
+        ax_h.text(5.2, 2.75, sub, fontsize=5.5, color="#4B5563", va="center", ha="left")
 
     for ax_pos in [60.6, 121.6]:
         fig.text(ax_pos / W, 1.0 - 46.0 / H, "→", fontsize=14, fontweight="bold", color="#3965BB", ha="center", va="center")
