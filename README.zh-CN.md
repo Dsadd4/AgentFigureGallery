@@ -11,9 +11,7 @@
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-dataset-ffcc00.svg)](https://huggingface.co/datasets/dsadd4/AgentFigureGallery)
 
 **面向科研绘图智能体的「个人审美自进化记忆系统」。**  
-AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考，汇集 **16,341 个公开视觉候选与优质开源绘图代码**，并能够持续学习你的个人视觉偏好与退回意见，让 **Claude Code、Codex、Cursor、Antigravity、Gemini CLI、OpenCode、Windsurf** 越画越懂你。
-
-> **当智能足够聪明的时候，各种精妙的算法与人为设计的框架可能都不再重要；然而，资源与人类偏好是走向自进化的必要条件。**
+AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考，汇集 **16,341 个公开视觉候选与优质开源绘图代码**，并能够持续学习你的个人视觉偏好与退回意见，让 **Claude Code、Codex、Cursor、Antigravity、Gemini CLI、OpenCode、Windsurf** 越画越懂你。**我相信，当智能足够聪明的时候，各种精妙的算法与人为设计的框架可能都不再重要；然而，资源与人类偏好是走向 AI 递归自进化与持续改进的必要条件。**
 
 > 本页为简体中文入口；英文 [README.md](README.md) 为默认主文档。
 
