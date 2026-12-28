@@ -229,6 +229,11 @@ AgentFigureGallery can grow after install via `ExtendAgent/README.md` or communi
 - `docs/COMMUNITY_PACKS.md`: community contribution schemas and review gates.
 - `docs/REMOTE_FULL_VALIDATION.md`: 16,341-candidate public pool validation and counts.
 
+## Community & Contact
+
+- **Questions, suggestions & showcases**: join [GitHub Discussions](https://github.com/Dsadd4/AgentFigureGallery/discussions) (share your evolved figures in **Show and tell**).
+- **Direct contact**: maintained by **Yifan Li ([Dsadd4](https://github.com/Dsadd4))**, PhD in Data Science. Questions, suggestions, and research or publication-figure collaborations are always welcome at **yifanliscn@gmail.com**.
+
 ---
 
 Maintained by **Yifan Li ([Dsadd4](https://github.com/Dsadd4))** · MIT License.

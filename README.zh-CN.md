@@ -215,6 +215,11 @@ agentfiguregallery install-cursor-rule --project /path/to/your-project
 
 如需继续扩充个人或团队专属图库，见 `ExtendAgent/README.md`、`docs/COMMUNITY_PACKS.md` 与 `docs/TAXONOMY_AND_QUALITY.md`。
 
+## 社区交流与联系
+
+- **问题反馈、建议与作品展示**：欢迎前往 [GitHub Discussions](https://github.com/Dsadd4/AgentFigureGallery/discussions) 交流（也欢迎在 **Show and tell** 分享你进化出来的科研图）。
+- **直接联系作者**：由 **Yifan Li ([Dsadd4](https://github.com/Dsadd4))**（数据科学博士）维护。欢迎任何问题、建议以及科研与顶刊绘图合作，来信请致 **yifanliscn@gmail.com**。
+
 ---
 
 作者：**Yifan Li ([Dsadd4](https://github.com/Dsadd4))** · MIT 开源协议。
