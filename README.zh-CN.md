@@ -125,7 +125,7 @@ agentfiguregallery setup --pack full-public --mirror github-api
 curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_INSTALL_FULL_PUBLIC=1 bash
 ```
 
-![AgentFigureGallery 各图型候选规模总览](docs/assets/agentfiguregallery-scale-overview.png)
+![AgentFigureGallery 各图型候选规模总览](https://dsadd4.github.io/AgentFigureGallery/assets/agentfiguregallery-scale-overview.png)
 
 ---
 

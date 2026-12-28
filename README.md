@@ -125,7 +125,7 @@ You can also install the full pack during bootstrap:
 curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_INSTALL_FULL_PUBLIC=1 bash
 ```
 
-![AgentFigureGallery candidate counts by plot type](docs/assets/agentfiguregallery-scale-overview.png)
+![AgentFigureGallery candidate counts by plot type](https://dsadd4.github.io/AgentFigureGallery/assets/agentfiguregallery-scale-overview.png)
 
 ---
 
