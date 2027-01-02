@@ -9,7 +9,6 @@
 [![Full KB](https://img.shields.io/badge/full--public-16k%2B%20references-0f766e.svg)](docs/REMOTE_FULL_VALIDATION.md)
 [![Live Showcase](https://img.shields.io/badge/Live%20Showcase-GitHub%20Pages-111827.svg)](https://dsadd4.github.io/AgentFigureGallery/)
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-dataset-ffcc00.svg)](https://huggingface.co/datasets/dsadd4/AgentFigureGallery)
-[![X Updates](https://img.shields.io/badge/X-@Dsa__Li0688-111111.svg)](https://x.com/Dsa_Li0688)
 
 **Self-evolving visual taste memory for scientific plotting agents.**  
 AgentFigureGallery brings together **16,341 visual figure references** primarily from *Nature* and its sister journals alongside open-source plotting code, learns your personal aesthetic preferences over time, and continuously evolves how **Claude Code, Codex, Cursor, Antigravity, Gemini CLI, OpenCode, and Windsurf** design publication-ready figures. **I believe that when intelligence grows strong enough, intricate algorithms and hand-crafted frameworks may no longer matter — yet curated resources and human preference remain the necessary conditions for AI recursive self-evolution and improvement.**
