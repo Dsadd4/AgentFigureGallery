@@ -65,6 +65,7 @@ Treat this skill as a lightweight controller backed by two cleanly separated loc
      ```bash
      agentfiguregallery feedback --figure <out.png> --verdict revise --plot-type <plot_type> --reason "<anti-pattern to never repeat>"
      ```
+9. **Make the figure clickable (only when the user wants it for a web page or a review)**: the drawn picture stays as it is, the plotting script also writes down what lies where. Use `agentfiguregallery.interactive.LiveFigure` and read `docs/INTERACTIVE_FIGURES.md` first. Choose per panel what a click should answer (which sample is this, what does this value mean, how was it made), and attach the method text and the table to every panel. Check that the marks sit on what they describe before showing the page.
 
 ## Taxonomy & Quality Rules
 
