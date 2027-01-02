@@ -13,6 +13,7 @@ after the last change of limits or layout. Four kinds of marks: points, lines, g
 from __future__ import annotations
 
 import json
+from math import floor, log10
 from pathlib import Path
 
 try:
@@ -21,16 +22,21 @@ except ImportError as exc:
     raise ImportError('agentfiguregallery.interactive requires numpy and matplotlib: pip install -e ".[plot]"') from exc
 
 
-def _plain(v, digits=4):
-    """numbers and words as JSON; a column of words that repeat is kept as list of words + positions"""
+def _short(x, digits=None):
+    """fewer digits for a smaller file: fixed decimals if digits is given, else four decimals or six significant digits, whichever keeps more"""
+    return round(x, digits if digits is not None else 4 if x == 0 else max(4, 5 - floor(log10(abs(x)))))
+
+
+def _plain(v, digits=None, repeat=True):
+    """numbers and words as JSON; a column of words that repeat is kept as list of words + positions, unless repeat is False"""
     a = np.asarray(v)
     if a.dtype.kind in "fc":
-        return [None if not np.isfinite(x) else round(float(x), digits) for x in a]
+        return [None if not np.isfinite(x) else _short(float(x), digits) for x in a]
     if a.dtype.kind in "iub":
         return [x.item() for x in a]
     words = [None if x is None or x != x else str(x) for x in a.tolist()]
     seen = list(dict.fromkeys(words))
-    if len(words) > 40 and len(seen) < len(words) / 2:
+    if repeat and len(words) > 40 and len(seen) < len(words) / 2:
         at = {w: i for i, w in enumerate(seen)}
         return {"words": seen, "at": [at[w] for w in words]}
     return words
@@ -54,14 +60,14 @@ class LiveFigure:
     # ── the four kinds of marks ───────────────────────────────────────────────────────────────────────────────────
     def points(self, panel, ax, x, y, columns, title="", rows=(), urls=(), key=None, near=6.0, edges=None, edge=None, find=None, colour=None):
         """dots. key: the column that links the same thing in other panels, or several, the closest first: ("cell", "type"). colour: of every dot, used when many light up at once. edges: (i, j, weight) between dots; edge = (heading, "text of a neighbour {column}", "text of the weight {weight:.0f}")"""
+        n = len(np.asarray(x))
+        bad = [k for k, v in {"y": y, **columns}.items() if len(np.asarray(v)) != n]
+        if bad:
+            raise ValueError(f"panel {panel}: {n} points, other length in {bad}")
         m = self._mark("points", panel, title, rows, urls, near=near, key=key, find=find, colour=None if colour is None else _plain([_hex(c) for c in colour]), columns={k: _plain(v) for k, v in columns.items()})
         if edges is not None:
             i, j, w = edges
-            m["edges"], m["edge"] = [_plain(i), _plain(j), _plain(w, 1)], list(edge or ("neighbours", "{index}", "{weight}"))
-        n = len(np.asarray(x))
-        bad = [k for k, v in columns.items() if len(np.asarray(v)) != n]
-        if bad:
-            raise ValueError(f"panel {panel}: {n} points, other length in {bad}")
+            m["edges"], m["edge"] = [_plain(i), _plain(j), _plain(w)], list(edge or ("neighbours", "{index}", "{weight}"))
         m["_place"] = lambda: dict(zip("xy", (_plain(v, 2) for v in self.at(ax, x, y))))
 
     def lines(self, panel, ax, x, series, x_name="x", value="{value:.2f}", group=None, lookup=None, title=None, labels=None, within=None):
@@ -76,15 +82,14 @@ class LiveFigure:
             return dict(box=b, px=_plain(px, 2), py=[_plain(self.at(ax, x, np.asarray(s["y"], float))[1], 2) for s in series])
         m["_place"] = place
 
-    def grid(self, panel, ax, rows_names, cols, values=None, low=None, high=None, notes=None, col_columns=None, title="{row}", rows=(), urls=(), x_name="", value="{value:.2f}", group=None, lookup=None, span=None, unit="", key=None, find=None, digits=2):
-        """a heat map that fills its axes, first row on top; ax may also be a box in points. find: column by which the tables are filtered (default: key). cols: number (position on the x axis) or name of every column. notes: a sentence per row. span: part of x that is covered (default: all)"""
-        m = self._mark("grid", panel, title, rows, urls, names=list(map(str, rows_names)), cols=_plain(cols), x_name=x_name, value=value, group=group, lookup=lookup, unit=unit, key=key, find=find)
-        for k, v in (("values", values), ("low", low), ("high", high)):
-            if v is not None:
-                v = np.asarray(v, float)
-                if v.shape != (len(rows_names), len(cols)):
-                    raise ValueError(f"panel {panel}: grid of {len(rows_names)} x {len(cols)}, {k} has {v.shape}")
-                m[k] = [_plain(r, digits) for r in v]
+    def grid(self, panel, ax, rows_names, cols, values=None, low=None, high=None, notes=None, col_columns=None, title="{row}", rows=(), urls=(), x_name="", value="{value:.2f}", group=None, lookup=None, span=None, unit="", key=None, find=None, digits=None):
+        """a heat map that fills its axes, first row on top; ax may also be a box in points. find: column by which the tables are filtered (default: key). cols: number (position on the x axis) or name of every column. notes: a sentence per row. span: part of x that is covered (default: all). digits: decimals of the values, for a smaller file"""
+        given = {k: np.asarray(v, float) for k, v in (("values", values), ("low", low), ("high", high)) if v is not None}
+        for k, v in given.items():
+            if v.shape != (len(rows_names), len(cols)):
+                raise ValueError(f"panel {panel}: grid of {len(rows_names)} x {len(cols)}, {k} has {v.shape}")
+        m = self._mark("grid", panel, title, rows, urls, names=list(map(str, rows_names)), cols=_plain(cols, repeat=False), x_name=x_name, value=value, group=group, lookup=lookup, unit=unit, key=key, find=find)
+        m.update({k: [_plain(r, digits) for r in v] for k, v in given.items()})
         if notes is not None:
             m["notes"] = list(notes)
         if col_columns:
@@ -109,9 +114,8 @@ class LiveFigure:
     def box_of(self, ax):
         if isinstance(ax, (tuple, list)):
             return [round(float(v), 2) for v in ax]
-        b, h = ax.get_position(), self.fig.get_figheight() * 72
-        w = self.fig.get_figwidth() * 72
-        return [round(float(v), 2) for v in (b.x0 * w, (1 - b.y1) * h, b.width * w, b.height * h)]
+        b, k = ax.bbox, 72 / self.fig.dpi                                 # on the whole page, also inside a subfigure
+        return [round(float(v), 2) for v in (b.x0 * k, self.fig.get_figheight() * 72 - b.y1 * k, b.width * k, b.height * k)]
 
     def _span(self, ax, span):
         b, (u, v) = self.box_of(ax), self.at(ax, span, [np.mean(ax.get_ylim())] * 2)[0]

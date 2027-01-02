@@ -17,6 +17,7 @@
   const fill = (t, get, enc) => String(t).replace(/\{(\w+)(?::([^}]*))?\}/g, (_, k, f) => { const v = get(k); return enc && !k.startsWith('_') ? (enc[k] ? v : encodeURIComponent(v == null ? '' : v)) : num(v, f); });
   const inside = (b, x, y, e = 0) => x >= b[0] - e && y >= b[1] - e && x <= b[0] + b[2] + e && y <= b[1] + b[3] + e;
   const nearest = (a, v) => { let k = -1, d = Infinity; for (let i = 0; i < a.length; i++) if (a[i] != null && Math.abs(a[i] - v) < d) { d = Math.abs(a[i] - v); k = i; } return k; };
+  const range = a => { let lo = Infinity, hi = -Infinity; for (const v of a) if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; };
   const BIN = 12;
   function bins(m) {
     if (m._bins) return m._bins;
@@ -46,7 +47,7 @@
     const m = h.mark;
     return k => {
       if (m.columns && k in m.columns) return col(m.columns[k], m.kind === 'grid' ? h.j : h.i);
-      if (m.kind === 'grid') { if (k === 'row') return m.names[h.i]; if (k === 'col') return Array.isArray(m.cols) ? m.cols[h.j] : col(m.cols, h.j); if (k === 'note') return m.notes ? m.notes[h.i] : ''; const t = k === 'value' ? m.values : m[k]; if (t && (k === 'value' || k === 'low' || k === 'high')) return t[h.i][h.j]; }
+      if (m.kind === 'grid') { if (k === 'row') return m.names[h.i]; if (k === 'col') return m.cols[h.j]; if (k === 'note') return m.notes ? m.notes[h.i] : ''; const t = k === 'value' ? m.values : m[k]; if (t && (k === 'value' || k === 'low' || k === 'high')) return t[h.i][h.j]; }
       if (m.kind === 'lines' && k === 'x') return m.x[h.i];
       if (k === 'index') return h.i;
       return k in spec.links ? spec.links[k] : null;
@@ -55,7 +56,7 @@
   /** the words of the small box: {title, rows: [[name, value, colour]], note} */
   function describe(spec, h) {
     const m = h.mark, get = getter(spec, h), rows = m.rows.map(([n, t]) => [n, fill(t, get)]);
-    if (m.kind === 'lines') m.series.map((s, k) => ({ s, k, v: s.v[h.i] })).filter(q => q.v != null).sort((a, b) => b.v - a.v).forEach(({ s, k }) => rows.push([s.name, fill(m.value, q => (q === 'value' ? s.v[h.i] : q === 'low' ? s.low && s.low[h.i] : q === 'high' ? s.high && s.high[h.i] : s[q] && s[q][h.i])) + (s.note && s.note[h.i] ? ` ${s.note[h.i]}` : ''), s.colour, k === h.s]));
+    if (m.kind === 'lines') m.series.map((s, k) => ({ s, k, v: s.v[h.i] })).filter(q => q.v != null).sort((a, b) => b.v - a.v).forEach(({ s, k }) => rows.push([s.name, fill(m.value, q => (q === 'value' ? s.v[h.i] : q === 'name' ? s.name : s[q] && typeof s[q] === 'object' ? col(s[q], h.i) : null)) + (col(s.note, h.i) ? ` ${col(s.note, h.i)}` : ''), s.colour, k === h.s]));
     return { title: fill(m.title, get), rows, note: m.notes ? m.notes[h.i] : m.note ? fill(m.note, get) : '', urls: m.urls.map(([l, u]) => [fill(l, get), fill(u, get, spec.links)]).filter(([, u]) => safe(u)) };
   }
   const safe = u => /^(https?:\/\/|[\w./#?-])/.test(u) && !/^\s*(javascript|data|vbscript):/i.test(u);
@@ -74,12 +75,12 @@
         if (o.kind === 'points' && I.length > MANY) out.push({ mark: o, lit: I }); else for (const i of I) out.push(o.kind === 'grid' ? { mark: o, i: null, j: i } : { mark: o, i });
       }
       if (o !== m && m.within && o.kind === 'points' && o.columns[m.within[0]]) { const c = o.columns[m.within[0]], I = []; for (let i = 0; i < c.length; i++) if (c[i] != null && Math.abs(c[i] - m.x[h.i]) <= m.within[1]) I.push(i); out.push({ mark: o, lit: I }); }
-      if (o !== m && o.within && m.kind === 'points' && m.columns[o.within[0]]) { const v = get(o.within[0]); if (v != null && v >= Math.min(...o.x) && v <= Math.max(...o.x)) out.push({ mark: o, i: nearest(o.x, v) }); }
-      if (at != null && o !== m && o.group === m.group) { const X = o.kind === 'lines' ? o.x : o.cols, lo = Math.min(...X), hi = Math.max(...X); if (at >= lo - 1e-9 && at <= hi + 1e-9) { const k = nearest(X, at); out.push(o.kind === 'lines' ? { mark: o, i: k } : { mark: o, i: null, j: k }); } }
+      if (o !== m && o.within && m.kind === 'points' && m.columns[o.within[0]]) { const v = get(o.within[0]); const [lo, hi] = range(o.x); if (v != null && v >= lo && v <= hi) out.push({ mark: o, i: nearest(o.x, v) }); }
+      if (at != null && o !== m && o.group === m.group) { const X = o.kind === 'lines' ? o.x : o.cols, [lo, hi] = range(X); if (at >= lo - 1e-9 && at <= hi + 1e-9) { const k = nearest(X, at); out.push(o.kind === 'lines' ? { mark: o, i: k } : { mark: o, i: null, j: k }); } }
     }
     return out;
   }
-  function lookup(spec, name, v, n = 4) { const L = spec.lookups[name]; if (!L) return []; const k = L.x.map((x, i) => [Math.abs(x - v), i]).sort((a, b) => a[0] - b[0]).slice(0, n).map(q => q[1]); return k.map(i => { const key = col(L.key, i); return { x: L.x[i], key, url: L.url ? fill(L.url, q => (q === 'key' ? key : spec.links[q]), spec.links) : null }; }); }
+  function lookup(spec, name, v, n = 4) { const L = spec.lookups[name]; if (!L) return []; const k = L.x.map((x, i) => [x == null ? Infinity : Math.abs(x - v), i]).filter(q => q[0] < Infinity).sort((a, b) => a[0] - b[0]).slice(0, n).map(q => q[1]); return k.map(i => { const key = col(L.key, i); return { x: L.x[i], key, url: L.url ? fill(L.url, q => (q === 'key' ? key : spec.links[q]), spec.links) : null }; }); }
   function csv(t) { const R = []; let r = [''], q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { r[r.length - 1] += '"'; i++; } else q = false; } else r[r.length - 1] += c; } else if (c === '"') q = true; else if (c === ',') r.push(''); else if (c === '\n') { R.push(r); r = ['']; } else if (c !== '\r') r[r.length - 1] += c; } if (r.length > 1 || r[0]) R.push(r); return { head: R[0] || [], rows: R.slice(1) }; }
   const core = { find, describe, linked, neighbours, lookup, fill, num, csv, getter, safe };
   if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
@@ -101,12 +102,12 @@
 
   /** one row of a grid, or the lines of a panel, as a small chart */
   function curve(xs, v, low, high, at, value, x_name) {
-    const W = 400, H = 150, L = 40, R = 8, T = 8, B = 26, ok = a => a.filter(q => q != null), all = ok([...v, ...(low || []), ...(high || []), 0]);
-    const lo = Math.min(...all), hi = Math.max(...all), x0 = xs[0], x1 = xs[xs.length - 1], X = q => L + (q - x0) / (x1 - x0 || 1) * (W - L - R), Y = q => T + (hi - q) / (hi - lo || 1) * (H - T - B);
+    const W = 400, H = 150, L = 40, R = 8, T = 8, B = 26, [lo, hi] = range([0, ...range(v), ...range(low || []), ...range(high || [])].filter(Number.isFinite));
+    const x0 = xs[0], x1 = xs[xs.length - 1], X = q => L + (q - x0) / (x1 - x0 || 1) * (W - L - R), Y = q => T + (hi - q) / (hi - lo || 1) * (H - T - B);
     const NS = 'http://www.w3.org/2000/svg', s = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
-    const path = (a, back) => a.map((q, i) => (q == null ? '' : `${i || back ? 'L' : 'M'}${X(xs[i]).toFixed(1)} ${Y(q).toFixed(1)}`)).join('');
+    const at2 = (q, i) => `${X(xs[i]).toFixed(1)} ${Y(q).toFixed(1)}`, path = a => a.map((q, i) => (q == null ? '' : (i && a[i - 1] != null ? 'L' : 'M') + at2(q, i))).join('');
     const g = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'course of the selected row' });
-    if (low && high) { const top = high.map((q, i) => `${X(xs[i]).toFixed(1)} ${Y(q).toFixed(1)}`), bot = low.map((q, i) => `${X(xs[i]).toFixed(1)} ${Y(q).toFixed(1)}`).reverse(); g.append(s('polygon', { points: [...top, ...bot].join(' '), fill: '#9ca3af', opacity: .35 })); }
+    if (low && high) for (let i = 0, top = [], bot = []; i <= xs.length; i++) { if (i < xs.length && low[i] != null && high[i] != null) { top.push(at2(high[i], i)); bot.unshift(at2(low[i], i)); } else if (top.length) { g.append(s('polygon', { points: [...top, ...bot].join(' '), fill: '#9ca3af', opacity: .35 })); top = []; bot = []; } }
     g.append(s('line', { x1: L, x2: W - R, y1: Y(0), y2: Y(0), stroke: '#9aa1ac', 'stroke-dasharray': '4 3' }), s('path', { d: path(v), fill: 'none', stroke: '#111827', 'stroke-width': xs.length > 400 ? 1 : 2 }));
     if (at != null) g.append(s('line', { x1: X(xs[at]), x2: X(xs[at]), y1: T, y2: H - B, stroke: '#1d4ed8', 'stroke-width': 1.5 }));
     for (const q of [lo, hi]) g.append(s('text', { x: L - 5, y: Y(q) + 4, 'text-anchor': 'end' }, num(q, '.1f')));
@@ -130,10 +131,27 @@
     }).catch(e => { note.textContent = `The table could not be loaded (${e.message}).`; });
   }
 
+  /** find a dot, row or place by its words and open it: the way in without a mouse */
+  function finder(F, m) {
+    const n = (m.kind === 'grid' ? m.names : m.kind === 'areas' ? m.boxes : m.x).length, cols = m.kind === 'grid' ? m.cols.length : 1, J = i => (m.kind === 'grid' ? { mark: m, i, j: +(pick && pick.value) || 0 } : m.kind === 'lines' ? { mark: m, i, s: 0 } : { mark: m, i });
+    const all = Object.values(m.kind === 'grid' ? {} : m.columns || {}), words = i => (m.kind === 'grid' ? m.names[i] : m.kind === 'lines' ? describe(F.spec, J(i)).title : all.map(c => col(c, i)).join(' '));
+    const pick = cols > 1 ? el('select', { 'aria-label': 'Column' }, ...m.cols.map((c, j) => el('option', { value: j }, num(c)))) : null;
+    const input = el('input', { type: 'search', placeholder: `Find one of ${n.toLocaleString('en-US')}`, 'aria-label': `Find in panel ${m.panel}` }), list = el('ul', { class: 'lf-find' });
+    const draw = () => {
+      const q = (input.value || '').trim().toLowerCase(), hits = [];
+      for (let i = 0; i < n && hits.length < 8; i++) if ((m.kind !== 'points' || m.x[i] != null) && (!q || words(i).toLowerCase().includes(q))) hits.push(i);
+      list.replaceChildren(...hits.map(i => { const d = describe(F.spec, J(i)); return el('li', {}, el('button', { type: 'button', onclick: () => F.select(J(i)) }, m.kind === 'grid' ? m.names[i] : d.title, m.kind !== 'lines' && m.kind !== 'grid' && d.rows[0] ? `, ${d.rows[0][1]}` : '')); }), ...(hits.length ? [] : [el('li', {}, 'Nothing found.')]));
+    };
+    input.oninput = draw; draw();
+    return [input, ...(pick ? [pick] : []), list];
+  }
+
   function openDrawer(F, panel, h) {
     if (!drawer) { drawer = document.body.appendChild(el('aside', { class: 'lf-drawer', 'aria-label': 'Details' })); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !drawer.hidden) LF.close(); }); }
     const spec = F.spec, d = h ? describe(spec, h) : null, body = el('div', { class: 'lf-body', tabindex: '0' });
-    const close = () => { drawer.hidden = true; F.pin = null; F.draw(); document.body.classList.remove('lf-open'); };
+    const from = drawer.hidden || !active ? document.activeElement : drawer._from;
+    drawer._from = from;
+    const close = () => { drawer.hidden = true; if (from && from.focus) from.focus({ preventScroll: true }); F.pin = null; F.draw(); document.body.classList.remove('lf-open'); };
     LF.close = close;
     if (active && active !== F) { active.pin = null; active.draw(); }
     active = F;
@@ -149,7 +167,7 @@
         const at = m.kind === 'lines' ? m.x[h.i] : m.cols && m.cols[h.j];
         if (m.lookup) { const L = spec.lookups[m.lookup]; body.append(el('h4', {}, L.label), el('ul', {}, ...lookup(spec, m.lookup, at).map(q => el('li', {}, q.url ? link(q.key, q.url) : q.key, ` (${num(q.x, '.3f')})`)))); }
       } }),
-      Panel() { body.append(el('p', {}, panel.about || 'No description yet.')); if (panel.urls.length) body.append(el('div', { class: 'lf-go' }, ...panel.urls.map(([l, u]) => link(l, fill(u, k => spec.links[k], spec.links))))); if (panel.code) body.append(el('h4', {}, 'Drawn by'), el('code', {}, panel.code)); },
+      Panel() { body.append(el('p', {}, panel.about || 'No description yet.')); if (panel.urls.length) body.append(el('div', { class: 'lf-go' }, ...panel.urls.map(([l, u]) => link(l, fill(u, k => spec.links[k], spec.links))))); if (panel.code) body.append(el('h4', {}, 'Drawn by'), el('code', {}, panel.code)); const M = spec.marks.filter(m => m.panel === panel.id); if (M.length) body.append(el('h4', {}, 'Find'), ...M.flatMap(m => finder(F, m))); },
       Methods() { const T = panel.methods.map(k => LF.texts[k]).filter(Boolean); if (!T.length) body.append(el('p', {}, 'There is no Methods text for this panel yet.')); for (const t of T) { const b = el('div'); b.innerHTML = t.html; body.append(el('h4', {}, t.title), ...(t.status ? [el('p', { class: 'lf-note' }, t.status)] : []), b); } },
       Data() { if (!panel.data.length) body.append(el('p', {}, 'No table is attached to this panel.')); const want = h && (h.mark.find || h.mark.key) ? getter(spec, h)(h.mark.find || keys(h.mark)[0]) : h && h.mark.kind === 'grid' ? h.mark.names[h.i] : null; for (const [f, l] of panel.data) table(body, new URL(f, F.base).href, l, want && String(want)); },
     };
@@ -158,7 +176,7 @@
     tabs.append(...names.map(n => el('button', { type: 'button', role: 'tab', onclick: () => show(n) }, n)));
     drawer.replaceChildren(el('header', {}, el('h3', {}, d ? d.title : `${panel.id}  ${panel.title}`), el('button', { class: 'lf-x', type: 'button', 'aria-label': 'Close', onclick: close }, '×')), tabs, body);
     drawer.hidden = false; document.body.classList.add('lf-open');
-    show(d ? 'Details' : 'Panel');
+    show(d ? 'Details' : 'Panel'); body.focus({ preventScroll: true });
   }
 
   function mount(host) {
@@ -176,8 +194,8 @@
     };
     /** many dots at once: the panel fades, the dots are drawn again in their colour, or kept from the picture when no colour is given */
     const light = ({ mark: m, lit }, s) => {
-      const Y = m.y.filter(v => v != null), e = m.near, [x, , w] = F.spec.panels.find(p => p.id === m.panel).box, y = Math.min(...Y) - e, r = e * .3 * s;
-      g.fillStyle = 'rgba(255,255,255,.82)'; g.fillRect(x * s, y * s, w * s, (Math.max(...Y) + e - y) * s);
+      const e = m.near, [top, low] = range(m.y), [x, , w] = F.spec.panels.find(p => p.id === m.panel).box, y = top - e, r = e * .3 * s;
+      g.fillStyle = 'rgba(255,255,255,.82)'; g.fillRect(x * s, y * s, w * s, (low + e - y) * s);
       if (!m.colour) g.globalCompositeOperation = 'destination-out';
       for (const i of lit) if (m.x[i] != null && m.y[i] != null) { g.fillStyle = m.colour ? col(m.colour, i) : '#000'; g.beginPath(); g.arc(m.x[i] * s, m.y[i] * s, r, 0, 7); g.fill(); }
       g.globalCompositeOperation = 'source-over';

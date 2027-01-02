@@ -21,7 +21,7 @@ One rule for all panels makes a dull page. Ask for each panel what the reader wa
 | a table of scores | the value with its interval | the row in the full table |
 | a picture | what it shows | the original object |
 
-Every panel also has a button About: what it shows, the method text, the table.
+Every panel also has a button About: what it shows, the method text, the table, and a field to find a dot or row by its words. This is also the way in without a mouse.
 
 ## In the plotting script
 
