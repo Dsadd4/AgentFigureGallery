@@ -72,13 +72,17 @@ AgentFigureGallery 以 *Nature* 及其子刊的精美科研图表为主要参考
 一条命令自动克隆/更新仓库、配置虚拟环境，并自动探测安装本机已有的 Coding Agent 技能（支持 **Codex、Claude Code、Cursor、Antigravity、Gemini CLI、OpenCode、Windsurf**）：
 
 ```bash
+# 轻量快速安装（含精简体验包）
 curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | bash
+
+# 一步到位安装（同时自动拉取完整 16,341 张公开参考库，网络受限时自动回退 GitHub 镜像）
+curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_INSTALL_FULL_PUBLIC=1 bash
 ```
 
-也可以显式指定要安装的 Agent：
+也可以显式指定要安装的 Agent（国内/受限网络可额外加 `AFG_MIRROR=github-api`）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="claude-code codex cursor antigravity" bash
+curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="claude-code codex cursor antigravity" AFG_INSTALL_FULL_PUBLIC=1 AFG_MIRROR=github-api bash
 ```
 
 | 目标 | 命令或链接 |

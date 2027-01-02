@@ -70,13 +70,17 @@ Static prompts produce the same generic plots every time. AgentFigureGallery clo
 One command clones/updates AgentFigureGallery, creates `.venv`, and auto-installs the skill for every coding agent detected on your machine (**Codex, Claude Code, Cursor, Antigravity, Gemini CLI, OpenCode, Windsurf**):
 
 ```bash
+# Starter install (fast, lightweight test pack)
 curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | bash
+
+# One-shot install INCLUDING the full 16,341-reference public KB (auto-falls back to GitHub mirror if needed)
+curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_INSTALL_FULL_PUBLIC=1 bash
 ```
 
-Or target specific agents explicitly:
+Or target specific agents explicitly (add `AFG_MIRROR=github-api` on restricted networks):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="claude-code codex cursor antigravity" bash
+curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scripts/install.sh | env AFG_AGENT_TARGETS="claude-code codex cursor antigravity" AFG_INSTALL_FULL_PUBLIC=1 bash
 ```
 
 | Goal | Command or Link |

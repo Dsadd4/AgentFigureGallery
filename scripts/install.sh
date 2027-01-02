@@ -111,16 +111,17 @@ log "running doctor"
 "$VENV_CLI" doctor
 
 if [ "$INSTALL_FULL_PUBLIC" = "1" ]; then
-  log "downloading full-public KB"
+  log "downloading full-public KB (16,341 references)"
   if [ -n "$MIRROR" ]; then
     "$VENV_CLI" setup --pack full-public --manifest-url "$MANIFEST_URL" --mirror "$MIRROR"
   else
-    "$VENV_CLI" setup --pack full-public --manifest-url "$MANIFEST_URL"
+    if ! "$VENV_CLI" setup --pack full-public --manifest-url "$MANIFEST_URL"; then
+      log "primary Hugging Face download failed; retrying with --mirror github-api"
+      "$VENV_CLI" setup --pack full-public --manifest-url "$MANIFEST_URL" --mirror github-api
+    fi
   fi
 else
-  log "full-public KB download skipped"
-  log "run later: $VENV_CLI setup --pack full-public --manifest-url $MANIFEST_URL"
-  log "restricted network fallback: $VENV_CLI setup --pack full-public --mirror github-api"
+  log "lightweight starter pack installed (full 16,341-reference KB not downloaded yet)"
 fi
 
 cat <<EOF
@@ -133,6 +134,11 @@ Add this to your shell when using the KB:
 Tell your agent:
   Read the agent-figure-gallery skill, then use AgentFigureGallery before writing publication figure code.
 
-Try:
-  $VENV_CLI first-run --open
+Next steps:
+  1. Quick 3-minute local check:
+     $VENV_CLI first-run --open
+  2. Download full 16,341-reference public KB (if not already installed with AFG_INSTALL_FULL_PUBLIC=1):
+     $VENV_CLI setup --pack full-public --manifest-url $MANIFEST_URL
+     # Restricted network / China mirror fallback:
+     $VENV_CLI setup --pack full-public --mirror github-api
 EOF
