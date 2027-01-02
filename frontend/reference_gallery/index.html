@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AgentFigureGallery — Self-Evolving Reference Gallery</title>
-    <link rel="stylesheet" href="/static/styles.css?v=evolution-0.2" />
+    <title>AgentFigureGallery — Daily Taste Curation</title>
+    <link rel="stylesheet" href="/static/styles.css?v=daily-0.4" />
   </head>
   <body>
     <main class="app-shell">
@@ -13,32 +13,44 @@
           <div class="brand-mark">AFG</div>
           <div>
             <h1>AgentFigureGallery</h1>
-            <p id="rootLabel">Self-evolving taste memory</p>
+            <p id="rootLabel">Daily Taste Curation · Self-Evolving Memory</p>
           </div>
         </div>
+
+        <section class="control-block daily-cta-block">
+          <div class="daily-cta-head">
+            <strong>✨ 每日鉴赏 · Daily Taste</strong>
+            <span id="sidebarStreak" class="streak-pill">0d streak</span>
+          </div>
+          <p class="message">每天 3 分钟点喜欢/不喜欢 + 选维度 + 语音点评，持续沉淀你的独特个人 Taste。</p>
+          <div class="btn-row">
+            <button id="openDailyDeck">打开今日鉴赏</button>
+            <button id="refreshDailyDeck" class="secondary">换一批</button>
+          </div>
+        </section>
 
         <section class="control-block">
           <label for="sessionSelect">Session</label>
           <select id="sessionSelect"></select>
-          <button id="reloadSessions" class="secondary">Refresh</button>
+          <button id="reloadSessions" class="secondary">Refresh Sessions</button>
         </section>
 
         <section class="control-block">
-          <label for="plotType">Plot Type</label>
+          <label for="plotType">Plot Type Session</label>
           <select id="plotType">
-            <option value="bar_chart">bar_chart</option>
-            <option value="box_violin_distribution">box_violin_distribution</option>
-            <option value="heatmap_matrix">heatmap_matrix</option>
-            <option value="embedding_plot">embedding_plot</option>
-            <option value="scatter_plot">scatter_plot</option>
-            <option value="line_chart">line_chart</option>
-            <option value="benchmark_performance">benchmark_performance</option>
             <option value="multi_panel_figure">multi_panel_figure</option>
+            <option value="embedding_plot">embedding_plot</option>
+            <option value="heatmap_matrix">heatmap_matrix</option>
             <option value="spatial_map">spatial_map</option>
+            <option value="line_chart">line_chart</option>
+            <option value="box_violin_distribution">box_violin_distribution</option>
+            <option value="scatter_plot">scatter_plot</option>
+            <option value="bar_chart">bar_chart</option>
+            <option value="benchmark_performance">benchmark_performance</option>
             <option value="microscopy_panel">microscopy_panel</option>
           </select>
           <label for="candidateLimit">Count</label>
-          <input id="candidateLimit" type="number" min="12" max="200" step="4" value="100" />
+          <input id="candidateLimit" type="number" min="12" max="200" step="4" value="60" />
           <label for="minQuality">Min Quality</label>
           <input id="minQuality" type="number" min="0" max="100" step="5" value="40" />
           <label for="visualFilter">Visual Filter</label>
@@ -53,19 +65,13 @@
             <option value="random">Random</option>
           </select>
           <label for="taskInput">Task</label>
-          <textarea id="taskInput" rows="3">Choose Nature-style references.</textarea>
-          <button id="generateSession">Generate</button>
+          <textarea id="taskInput" rows="2">Choose Nature-style references.</textarea>
+          <button id="generateSession" class="secondary">Generate Plot Session</button>
           <p id="generateStatus" class="message"></p>
         </section>
 
         <section class="control-block">
-          <label>Quick Reason Tags (optional, applied on next click)</label>
-          <div id="reasonTagTray" class="tag-tray"></div>
-          <input id="quickNoteInput" type="text" placeholder="Optional short rule note (e.g. avoid heavy grid)" />
-        </section>
-
-        <section class="control-block">
-          <button id="exportBundle">Export Bundle</button>
+          <button id="exportBundle" class="secondary">Export Bundle</button>
           <button id="clearRejected" class="secondary">Clear Rejected</button>
           <p id="message" class="message"></p>
         </section>
@@ -75,10 +81,16 @@
         <section id="evolutionBar" class="evolution-bar">
           <div class="evolution-summary">
             <span id="evoGenBadge" class="evo-badge">Iteration 1</span>
+            <span id="dailyProgressBadge" class="daily-badge">今日鉴赏 0/10</span>
             <span id="evoStatsText" class="evo-stats">Loading taste memory...</span>
           </div>
           <div class="evolution-actions">
-            <button id="toggleStyleGuide" class="secondary small">Living Style Guide</button>
+            <div class="mode-switch" role="tablist" aria-label="View mode">
+              <button type="button" id="modeDailyBtn" class="mode-btn active" role="tab" aria-selected="true">✨ Daily</button>
+              <button type="button" id="modeGridBtn" class="mode-btn" role="tab" aria-selected="false">▦ Grid</button>
+            </div>
+            <button type="button" id="langToggleBtn" class="secondary small" title="Switch UI language">中文 / EN</button>
+            <button id="toggleStyleGuide" class="secondary small">Taste Memory</button>
             <button id="triggerEvolve" class="small">Evolve +1</button>
           </div>
         </section>
@@ -86,37 +98,112 @@
         <section id="styleGuideDrawer" class="style-guide-drawer hidden">
           <div class="drawer-head">
             <strong id="styleGuidePath">~/.agentfiguregallery/LIVING_STYLE_GUIDE.md</strong>
-            <button id="closeStyleGuide" class="secondary small">Close</button>
+            <div class="drawer-tabs">
+              <button type="button" id="drawerTabGuide" class="secondary small active-tab">Living Style Guide</button>
+              <button type="button" id="drawerTabAnchors" class="secondary small">原始鉴赏笔记</button>
+              <button id="closeStyleGuide" class="secondary small">Close</button>
+            </div>
           </div>
           <pre id="styleGuideContent" class="style-guide-pre"></pre>
+          <div id="recentAnchorsList" class="anchors-list hidden"></div>
         </section>
 
-        <header class="toolbar">
-          <div>
-            <h2 id="sessionTitle">No session loaded</h2>
-            <p id="sessionMeta"></p>
+        <!-- Focused Daily Curation Stage -->
+        <section id="dailyStage" class="daily-stage">
+          <div class="daily-stage-head">
+            <div class="daily-stage-meta">
+              <span id="dailyCardCounter" class="daily-counter">1 / 12</span>
+              <span id="dailyBucketBadge" class="bucket-pill">taste_match</span>
+              <span id="dailyCandidateMeta" class="message">Loading candidate...</span>
+            </div>
+            <div class="daily-nav">
+              <button type="button" id="dailyPrevBtn" class="secondary small">← 上一张</button>
+              <button type="button" id="dailyNextBtn" class="secondary small">跳过 →</button>
+            </div>
           </div>
-          <div class="filters">
-            <button class="filter active" data-filter="all">All <span id="countAll">0</span></button>
-            <button class="filter" data-filter="candidate">Open <span id="countCandidate">0</span></button>
-            <button class="filter" data-filter="liked">Type Liked <span id="countLiked">0</span></button>
-            <button class="filter" data-filter="global_liked">G Liked <span id="countGlobalLiked">0</span></button>
-            <button class="filter" data-filter="selected">Selected <span id="countSelected">0</span></button>
-            <button class="filter" data-filter="rejected">Rejected <span id="countRejected">0</span></button>
+
+          <div class="daily-figure-frame">
+            <img id="dailyFigureImg" class="daily-figure-img" alt="Candidate figure for taste curation" />
           </div>
-        </header>
 
-        <div class="search-row">
-          <input id="searchInput" type="search" placeholder="Filter by id, repo, subtype, taste match, summary" />
-          <select id="sourceFilter">
-            <option value="all">All sources</option>
-          </select>
-        </div>
+          <div class="daily-controls">
+            <!-- Step 1: Verdict -->
+            <div class="verdict-row">
+              <button type="button" id="verdictLikeBtn" class="verdict-btn like" data-verdict="global_like">👍 喜欢 Like <kbd>L</kbd></button>
+              <button type="button" id="verdictRejectBtn" class="verdict-btn reject" data-verdict="global_reject">👎 不喜欢 Reject <kbd>R</kbd></button>
+              <button type="button" id="verdictSelectBtn" class="verdict-btn select" data-verdict="select">⭐ 标杆收藏 Select</button>
+              <span id="dailyCurrentStatus" class="status candidate">待鉴赏</span>
+            </div>
 
-        <section id="gallery" class="gallery"></section>
+            <!-- Step 2: Categorized Reason Chips -->
+            <div class="category-section">
+              <div class="category-section-head">
+                <span class="section-label">选择品味维度 Category（可多选，点击上方喜欢/不喜欢自动切换推荐项）</span>
+                <button type="button" id="toggleAllCatsBtn" class="link-btn">显示全部正负维度</button>
+              </div>
+              <div id="dailyCategoryGrid" class="category-grid"></div>
+            </div>
+
+            <!-- Step 3: Voice + Text Critique Box -->
+            <div class="critique-section">
+              <div class="critique-head">
+                <span class="section-label">🎤 语音 / 文字评价（随口说哪里好、哪里不好，你的 Agent 画图时会自动归纳成个人规则）</span>
+                <div class="voice-controls">
+                  <select id="voiceLangSelect" class="lang-select" aria-label="Voice recognition language">
+                    <option value="zh-CN">中文语音</option>
+                    <option value="en-US">English</option>
+                  </select>
+                  <button type="button" id="voiceMicBtn" class="mic-btn">🎤 开始语音</button>
+                </div>
+              </div>
+              <textarea
+                id="dailyCritiqueInput"
+                rows="2"
+                placeholder="Describe what works or fails in this figure (e.g., muted palette, zoom inset, label overlap)..."
+              ></textarea>
+              <div class="critique-actions">
+                <span id="voiceStatusText" class="message">原话将写入 ~/.agentfiguregallery/taste_notes.jsonl，供你的 Claude Code / Codex 自动总结</span>
+                <button type="button" id="anchorNextBtn" class="primary-cta">保存并下一张 →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Full Grid View -->
+        <section id="gridSection" class="hidden">
+          <header class="toolbar">
+            <div>
+              <h2 id="sessionTitle">No session loaded</h2>
+              <p id="sessionMeta"></p>
+            </div>
+            <div class="filters">
+              <button class="filter active" data-filter="all">All <span id="countAll">0</span></button>
+              <button class="filter" data-filter="candidate">Open <span id="countCandidate">0</span></button>
+              <button class="filter" data-filter="liked">Type Liked <span id="countLiked">0</span></button>
+              <button class="filter" data-filter="global_liked">G Liked <span id="countGlobalLiked">0</span></button>
+              <button class="filter" data-filter="selected">Selected <span id="countSelected">0</span></button>
+              <button class="filter" data-filter="rejected">Rejected <span id="countRejected">0</span></button>
+            </div>
+          </header>
+
+          <div class="search-row">
+            <input id="searchInput" type="search" placeholder="Filter by id, repo, subtype, taste match, summary" />
+            <select id="sourceFilter">
+              <option value="all">All sources</option>
+            </select>
+          </div>
+
+          <section id="gallery" class="gallery"></section>
+        </section>
       </section>
     </main>
 
-    <script src="/static/app.js?v=evolution-0.2"></script>
+    <!-- Full-resolution Lightbox -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Zoom figure">
+      <button type="button" id="closeLightbox" class="lightbox-close">Close (Esc)</button>
+      <img id="lightboxImg" alt="Zoomed candidate figure" />
+    </div>
+
+    <script src="/static/app.js?v=daily-0.4.3"></script>
   </body>
 </html>

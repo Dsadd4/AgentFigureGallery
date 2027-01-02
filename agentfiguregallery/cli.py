@@ -11,14 +11,24 @@ from .evolution import (
     ALL_REASON_TAGS,
     evolve_profile,
     living_style_guide_file,
+    load_taste_notes,
     load_taste_profile,
+    mark_taste_notes_synthesized,
     peek_taste_profile,
     profile_dir,
     record_figure_feedback,
     score_candidate_with_taste,
 )
 from .inspector import inspect_figure
-from .server import export_bundle, generate_session, load_index as load_resolved_index, resolve_session, run_server, update_preference
+from .server import (
+    export_bundle,
+    generate_daily_session,
+    generate_session,
+    load_index as load_resolved_index,
+    resolve_session,
+    run_server,
+    update_preference,
+)
 from .taxonomy import QUALITY_SCORE_FLOOR, candidate_relevance, infer_query_intent, quality_assessment, visual_matrix_assessment
 
 
@@ -126,14 +136,15 @@ def build_parser() -> argparse.ArgumentParser:
     query.add_argument("--json", action="store_true")
 
     gallery = subparsers.add_parser("gallery", help="Generate a reference session, optionally serving the UI.")
-    gallery.add_argument("--plot-type", required=True)
+    gallery.add_argument("--plot-type", default="", help="Plot type (optional when --daily is set).")
     gallery.add_argument("--task", default="")
-    gallery.add_argument("--limit", type=int, default=50)
+    gallery.add_argument("--limit", type=int, default=None, help="Candidate count (default: 12 for --daily, 50 otherwise).")
     gallery.add_argument("--session-id", default="")
     gallery.add_argument("--strategy", choices=["top", "explore", "random"], default="explore")
     gallery.add_argument("--seed", type=int)
     gallery.add_argument("--min-quality", type=float, default=QUALITY_SCORE_FLOOR)
     gallery.add_argument("--visual-filter", choices=["balanced", "off"], default="balanced")
+    gallery.add_argument("--daily", action="store_true", help="Open today's mixed Daily Taste Curation deck.")
     gallery.add_argument("--serve", action="store_true")
     gallery.add_argument("--host", default="127.0.0.1")
     gallery.add_argument("--port", type=int, default=8765)
@@ -200,6 +211,15 @@ def build_parser() -> argparse.ArgumentParser:
     feedback.add_argument("--tags", nargs="+", default=[], help="Optional reason tags.")
     feedback.add_argument("--code", type=Path, help="Optional plotting script to archive with approved figures.")
     feedback.add_argument("--json", action="store_true")
+
+    notes_cmd = subparsers.add_parser(
+        "notes",
+        help="Read or mark-synthesized raw daily voice/text taste notes for coding agents.",
+    )
+    notes_cmd.add_argument("--pending", action="store_true", help="Show only unsynthesized notes.")
+    notes_cmd.add_argument("--mark-synthesized", action="store_true", help="Mark all pending notes as synthesized.")
+    notes_cmd.add_argument("--limit", type=int, default=20)
+    notes_cmd.add_argument("--json", action="store_true")
 
     inspect_cmd = subparsers.add_parser(
         "inspect",
@@ -625,22 +645,56 @@ def command_query(args: argparse.Namespace) -> int:
 
 
 def command_gallery(args: argparse.Namespace) -> int:
-    session = generate_session(
-        root=root(),
-        plot_type=args.plot_type,
-        task=args.task or f"Reference session for {args.plot_type}",
-        limit=args.limit,
-        session_id=args.session_id or "",
-        strategy=args.strategy,
-        seed=args.seed,
-        min_quality=args.min_quality,
-        visual_filter=args.visual_filter,
-    )
+    if getattr(args, "daily", False):
+        daily_limit = 12 if args.limit is None else args.limit
+        session = generate_daily_session(
+            root=root(),
+            limit=max(4, min(30, daily_limit)),
+            seed=args.seed,
+            min_quality=args.min_quality,
+        )
+    else:
+        if not args.plot_type:
+            raise SystemExit("error: --plot-type is required unless --daily is specified.")
+        session = generate_session(
+            root=root(),
+            plot_type=args.plot_type,
+            task=args.task or f"Reference session for {args.plot_type}",
+            limit=50 if args.limit is None else args.limit,
+            session_id=args.session_id or "",
+            strategy=args.strategy,
+            seed=args.seed,
+            min_quality=args.min_quality,
+            visual_filter=args.visual_filter,
+        )
     print(f"session: {session['session_id']}")
     print(f"candidates: {len(session.get('candidates', []))}")
     print(f"session_json: {session['paths']['session_json']}")
     if args.serve:
         run_server(root=root(), host=args.host, port=args.port)
+    return 0
+
+
+def command_notes(args: argparse.Namespace) -> int:
+    kb_root = root()
+    if args.mark_synthesized:
+        count = mark_taste_notes_synthesized(kb_root)
+        payload = {"marked_synthesized": count}
+        if args.json:
+            print(json.dumps(payload, indent=2, ensure_ascii=False))
+        else:
+            print(f"marked {count} taste notes as synthesized.")
+        return 0
+    notes = load_taste_notes(kb_root, limit=args.limit, pending_only=args.pending)
+    if args.json:
+        print(json.dumps({"count": len(notes), "notes": notes}, indent=2, ensure_ascii=False))
+    else:
+        if not notes:
+            print("No taste notes found.")
+        for n in notes:
+            tags = f" [{', '.join(n.get('tags') or [])}]" if n.get("tags") else ""
+            status = "done" if n.get("synthesized") else "pending"
+            print(f"[{status}] {n.get('date')} | {n.get('verdict')} | {n.get('candidate_id') or n.get('plot_type')}{tags}: {n.get('critique')}")
     return 0
 
 
@@ -881,6 +935,8 @@ def main() -> int:
         return command_evolve(args)
     if args.command == "feedback":
         return command_feedback(args)
+    if args.command == "notes":
+        return command_notes(args)
     if args.command == "inspect":
         return command_inspect(args)
     if args.command == "setup":

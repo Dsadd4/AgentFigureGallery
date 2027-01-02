@@ -84,6 +84,7 @@ curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scri
 | 目标 | 命令或链接 |
 | --- | --- |
 | 3 分钟跑通首次本地体验 | `~/AgentFigureGallery/.venv/bin/agentfiguregallery first-run --open` |
+| 每日鉴赏模式（分类维度 + 语音/文字评价沉淀） | `agentfiguregallery gallery --daily --serve` |
 | 自动为本机所有 Agent 装技能 | `agentfiguregallery install-skill --target all` |
 | 通过 Awesome Skills 安装 | `npx add-skill Dsadd4/AgentFigureGallery` |
 | 查看当前进化的「活的审美宪法」 | `agentfiguregallery evolve` |

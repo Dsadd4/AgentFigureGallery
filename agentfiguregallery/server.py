@@ -18,18 +18,23 @@ from .evolution import (
     ALL_REASON_TAGS,
     NEGATIVE_REASON_TAGS,
     POSITIVE_REASON_TAGS,
+    TAG_CATEGORIES,
     _load_visual_cache,
     _profile_lock,
     _save_visual_cache,
+    allowed_pack_preview_dirs,
     approved_gallery_dir,
+    daily_curation_summary,
     evolve_profile,
     living_style_guide_file,
+    load_taste_notes,
     load_taste_profile,
     load_user_preferences,
     preferences_file,
     profile_dir,
     record_figure_feedback,
     record_preference_signal,
+    record_taste_note,
     save_user_preferences,
     score_candidate_with_taste,
 )
@@ -111,6 +116,7 @@ def safe_media_path(root: Path, raw: str) -> Path:
         root / "examples",
         root / "docs",
         approved_gallery_dir(root),
+        *allowed_pack_preview_dirs(root),
     ]
     if not any(is_under(path, base) for base in allowed_dirs):
         raise ValueError("Media path is outside allowed gallery asset directories.")
@@ -376,6 +382,10 @@ def session_payload(root: Path, session_json: Path) -> dict:
             "positive": POSITIVE_REASON_TAGS,
             "negative": NEGATIVE_REASON_TAGS,
         },
+        "tag_categories": TAG_CATEGORIES,
+        "daily_curation": daily_curation_summary(profile),
+        "recent_notes": load_taste_notes(root, limit=15),
+        "pending_notes_count": len(load_taste_notes(root, limit=0, pending_only=True)),
     }
     return result
 
@@ -580,6 +590,208 @@ def generate_session(
     return session
 
 
+DAILY_MIX_PLOT_TYPES = [
+    "multi_panel_figure",
+    "embedding_plot",
+    "heatmap_matrix",
+    "spatial_map",
+    "line_chart",
+    "box_violin_distribution",
+    "scatter_plot",
+    "benchmark_performance",
+]
+
+
+def generate_daily_session(
+    *,
+    root: Path,
+    limit: int = 12,
+    seed: int | None = None,
+    min_quality: float = QUALITY_SCORE_FLOOR,
+    refresh: bool = False,
+) -> dict:
+    """Create or load today's cross-discipline Daily Taste Curation deck (70% taste-matched + 30% boundary explore)."""
+    today_stamp = datetime.now().strftime("%Y%m%d")
+    base_session_id = f"daily_curation_{today_stamp}"
+    sessions_root = root / "outputs" / "reference_sessions"
+    if not refresh and sessions_root.is_dir():
+        today_matches = sorted(
+            [
+                p / "reference_session.json"
+                for p in sessions_root.iterdir()
+                if p.is_dir() and p.name.startswith(base_session_id) and (p / "reference_session.json").exists()
+            ],
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        if today_matches:
+            return session_payload(root, today_matches[0])
+
+    session_id = base_session_id if not refresh else f"{base_session_id}_{uuid.uuid4().hex[:6]}"
+    workdir = root / "outputs" / "reference_sessions" / session_id
+    workdir.mkdir(parents=True, exist_ok=True)
+
+    index = load_index(root)
+    prefs = load_global_preferences(root)
+    profile = load_taste_profile(root)
+    rejected = set(prefs.get("rejected", []))
+    liked = set(prefs.get("liked", []))
+    effective_seed = seed if seed is not None else int(today_stamp) + (int(datetime.now().timestamp()) % 997 if refresh else 0)
+    rng = random.Random(effective_seed)
+
+    pool: list[dict] = []
+    for item in index.get("candidates", []):
+        if not item.get("preview_path"):
+            continue
+        key = global_preference_key(item)
+        if key in rejected or key in liked:
+            continue
+        qa = quality_assessment(item, min_quality=min_quality)
+        if not qa["passes"]:
+            continue
+        copy_item = dict(item)
+        copy_item["_quality_assessment"] = qa
+        copy_item["_candidate_facets"] = candidate_facets(copy_item)
+        pool.append(copy_item)
+
+    # Fallback if user already curated nearly everything in a minimal pack
+    if len(pool) < limit:
+        seen_pool_keys = {global_preference_key(x) for x in pool}
+        for item in index.get("candidates", []):
+            if not item.get("preview_path"):
+                continue
+            key = global_preference_key(item)
+            if key in rejected or key in seen_pool_keys:
+                continue
+            qa = quality_assessment(item, min_quality=min_quality)
+            if not qa["passes"]:
+                continue
+            copy_item = dict(item)
+            copy_item["_quality_assessment"] = qa
+            copy_item["_candidate_facets"] = candidate_facets(copy_item)
+            pool.append(copy_item)
+            seen_pool_keys.add(key)
+
+    # Sample fast candidate slice across diverse plot types, then score with learned taste
+    by_type: dict[str, list[dict]] = {}
+    for item in pool:
+        pt = str(item.get("plot_type") or item.get("primary_plot_type") or "multi_panel_figure")
+        by_type.setdefault(pt, []).append(item)
+
+    shortlist: list[dict] = []
+    per_type_cap = max(6, int(limit) * 2)
+    for pt in DAILY_MIX_PLOT_TYPES:
+        bucket = by_type.get(pt) or []
+        if not bucket:
+            continue
+        rng.shuffle(bucket)
+        shortlist.extend(bucket[:per_type_cap])
+    if len(shortlist) < limit * 2:
+        rng.shuffle(pool)
+        shortlist.extend(pool[: limit * 3])
+
+    visual_cache = _load_visual_cache(root)
+    scored: list[dict] = []
+    seen_ids: set[str] = set()
+    for item in shortlist:
+        sid = str(item.get("stable_candidate_id") or item.get("candidate_id") or item.get("reference_candidate_id") or "")
+        if not sid or sid in seen_ids:
+            continue
+        seen_ids.add(sid)
+        t_score, t_reasons = score_candidate_with_taste(root, item, profile, visual_cache=visual_cache, enable_visual=True)
+        q_score = float(item["_quality_assessment"].get("score") or item.get("quality_score") or 50.0)
+        item["_taste_score"] = t_score
+        item["_taste_reasons"] = t_reasons
+        item["_retrieval_score"] = round(q_score + t_score * 3.0, 3)
+        scored.append(item)
+    _save_visual_cache(root, visual_cache)
+
+    # 70% Exploit (highest taste-aligned) + 30% Explore (high-quality diverse boundary samples)
+    exploit_n = max(1, int(round(limit * 0.7)))
+    explore_n = max(0, limit - exploit_n)
+    exploit_sorted = sorted(scored, key=lambda x: (-x["_retrieval_score"], rng.random()))
+    chosen = diversity_rank(exploit_sorted, exploit_n, max_per_source=2, max_per_script=1)
+    chosen_keys = {global_preference_key(c) for c in chosen}
+
+    remaining = [c for c in scored if global_preference_key(c) not in chosen_keys]
+    rng.shuffle(remaining)
+    explore_picked = diversity_rank(remaining, explore_n, max_per_source=1, max_per_script=1)
+    for c in chosen:
+        c["_curation_bucket"] = "taste_match"
+    for c in explore_picked:
+        c["_curation_bucket"] = "explore_boundary"
+
+    deck = chosen + explore_picked
+    rng.shuffle(deck)
+
+    normalized: list[dict] = []
+    for index_i, candidate in enumerate(deck, start=1):
+        item = dict(candidate)
+        stable_id = item.get("stable_candidate_id") or item.get("candidate_id") or item.get("reference_candidate_id")
+        item["candidate_id"] = stable_id
+        item["stable_candidate_id"] = stable_id
+        item["display_id"] = stable_id
+        item["session_candidate_id"] = f"D{index_i:02d}"
+        item.setdefault("source_repo", item.get("repo") or item.get("source_repo"))
+        item.setdefault("status", "candidate")
+        item["facets"] = item.pop("_candidate_facets", candidate_facets(item))
+        item["quality_assessment"] = item.pop("_quality_assessment", quality_assessment(item, min_quality=min_quality))
+        item["visual_assessment"] = {"checked": False}
+        item["retrieval_score"] = round(float(item.pop("_retrieval_score", item.get("quality_score") or 0)), 3)
+        item["taste_score"] = round(float(item.pop("_taste_score", 0.0)), 3)
+        item["taste_reasons"] = item.pop("_taste_reasons", [])
+        item["curation_bucket"] = item.pop("_curation_bucket", "taste_match")
+        item["relevance_reasons"] = [f"daily:{item['curation_bucket']}"]
+        normalized.append(item)
+
+    preferences = {
+        "scope": {"level": "daily_curation", "plot_type": "daily_mix", "session_id": session_id},
+        "liked": [],
+        "rejected": [],
+        "selected": [],
+        "notes": {},
+        "tags": {},
+        "updated_at": utc_now(),
+    }
+    session = {
+        "schema_version": "agentfiguregallery.reference_session.v1",
+        "session_id": session_id,
+        "mode": "daily",
+        "created_at": utc_now(),
+        "updated_at": utc_now(),
+        "workdir": str(workdir),
+        "query": {"task": f"Daily Taste Curation ({today_stamp})", "plot_type": "daily_mix", "intent": {}},
+        "generation": {
+            "strategy": "daily_curation",
+            "seed": effective_seed,
+            "limit": limit,
+            "min_quality": min_quality,
+            "visual_filter": "off",
+        },
+        "resolved": {"plot_type": "daily_mix", "facets": {}},
+        "selection": {
+            "title": f"Daily Taste Curation · {today_stamp}",
+            "goal": "Curate 10-12 figures daily with categories and voice/text critique to evolve long-term taste.",
+            "recommended_palettes": [],
+            "self_check": [],
+        },
+        "paths": {
+            "session_json": str(workdir / "reference_session.json"),
+            "preferences_json": str(workdir / "preferences.json"),
+            "candidate_sheets": [],
+        },
+        "candidate_summary": {
+            "count": len(normalized),
+            "source_repos": sorted({item.get("source_repo") or item.get("repo") or "local" for item in normalized}),
+        },
+        "candidates": normalized,
+        "preferences": preferences,
+    }
+    write_json(workdir / "preferences.json", preferences)
+    write_json(workdir / "reference_session.json", session)
+    return session_payload(root, workdir / "reference_session.json")
+
+
 def set_list_value(items: list[str], additions: list[str], removals: set[str]) -> list[str]:
     result = [item for item in items if item not in removals]
     for item in additions:
@@ -679,13 +891,20 @@ def update_preference(root: Path, session_json: Path, body: dict) -> dict:
 
     # Online taste evolution on every feedback signal
     if action in {"like", "reject", "select", "global_like", "global_reject"} or tags or note:
+        affected = [by_id[cid] for cid in ids if cid in by_id]
+        session_plot_type = str(session.get("resolved", {}).get("plot_type") or "")
+        if session_plot_type == "daily_mix":
+            cand_types = {str(c.get("plot_type") or c.get("primary_plot_type") or "") for c in affected} - {""}
+            resolved_pt = next(iter(cand_types)) if len(cand_types) == 1 else "all"
+        else:
+            resolved_pt = session_plot_type
         record_preference_signal(
             root,
             action=str(action or ""),
-            candidates=[by_id[cid] for cid in ids if cid in by_id],
+            candidates=affected,
             tags=tags,
             note=note,
-            plot_type=str(session.get("resolved", {}).get("plot_type") or ""),
+            plot_type=resolved_pt,
         )
 
     return session_payload(root, session_json)
@@ -970,6 +1189,83 @@ def make_handler(root: Path, *, allowed_hosts: set[str] | None = None, csrf_toke
                         visual_filter=body.get("visual_filter") or "balanced",
                     )
                     self.send_json(session)
+                elif parsed.path == "/api/daily":
+                    try:
+                        req_limit = int(body.get("limit") or 12)
+                    except (TypeError, ValueError):
+                        req_limit = 12
+                    try:
+                        req_seed = int(body["seed"]) if body.get("seed") not in {None, ""} else None
+                    except (TypeError, ValueError):
+                        req_seed = None
+                    session = generate_daily_session(
+                        root=root,
+                        limit=max(4, min(30, req_limit)),
+                        seed=req_seed,
+                        refresh=bool(body.get("refresh", False)),
+                    )
+                    self.send_json(session)
+                elif parsed.path in {"/api/taste-note", "/api/anchor"}:
+                    action = str(body.get("action") or body.get("verdict") or "like").strip().lower()
+                    if action not in {"like", "reject", "select", "global_like", "global_reject"}:
+                        raise ValueError(f"Unsupported action: {action}")
+                    raw_tags = body.get("tags") or []
+                    if isinstance(raw_tags, str):
+                        tags = [raw_tags]
+                    elif isinstance(raw_tags, list):
+                        tags = [str(t) for t in raw_tags]
+                    else:
+                        tags = []
+                    critique = str(body.get("critique") or body.get("note") or "").strip()[:2000]
+                    updated_session = None
+                    matched_candidate = None
+                    if body.get("session") and body.get("candidate_id"):
+                        sess_json = resolve_session(root, body.get("session"))
+                        updated_session = update_preference(
+                            root,
+                            sess_json,
+                            {
+                                "session": str(sess_json),
+                                "candidate_id": body.get("candidate_id"),
+                                "action": action,
+                                "tags": tags,
+                                "note": critique,
+                                "updated_at": body.get("updated_at") or utc_now(),
+                            },
+                        )
+                        cid = str(body.get("candidate_id"))
+                        for cand in updated_session.get("candidates") or []:
+                            if cid in candidate_aliases(cand):
+                                matched_candidate = cand
+                                break
+                    note_record = record_taste_note(
+                        root,
+                        verdict=action,
+                        candidate=matched_candidate,
+                        tags=tags,
+                        critique=critique,
+                        plot_type=str((matched_candidate or {}).get("plot_type") or body.get("plot_type") or ""),
+                        increment_daily=(updated_session is None),
+                    )
+                    evo = evolve_profile(root, bump_generation=False)
+                    if updated_session is not None:
+                        updated_session["evolution"] = {
+                            **updated_session.get("evolution", {}),
+                            "generation": evo["generation"],
+                            "stats": evo["stats"],
+                            "anti_pattern_count": len(evo["anti_patterns"]),
+                            "approved_count": len(evo["approved_anchors"]),
+                            "daily_curation": evo["daily_curation"],
+                            "recent_notes": evo["recent_notes"],
+                            "pending_notes_count": evo["pending_notes_count"],
+                        }
+                    self.send_json(
+                        {
+                            "session": updated_session,
+                            "note_record": note_record,
+                            "evolution": evo,
+                        }
+                    )
                 elif parsed.path == "/api/preferences":
                     self.send_json(update_preference(root, resolve_session(root, body.get("session")), body))
                 elif parsed.path == "/api/export":

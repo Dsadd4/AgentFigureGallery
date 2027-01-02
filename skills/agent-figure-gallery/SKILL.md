@@ -19,10 +19,16 @@ Treat this skill as a lightweight controller backed by two cleanly separated loc
 
 ## Self-Evolving Workflow
 
-1. **Read the user's Living Style Guide first** (if present):
+1. **Read the user's Living Style Guide & synthesize any new daily taste notes first** (if present):
    ```bash
    cat ~/.agentfiguregallery/LIVING_STYLE_GUIDE.md
+   agentfiguregallery notes --pending
    ```
+   If the user has recorded new daily voice/text taste notes in `~/.agentfiguregallery/taste_notes.jsonl` (shown as pending), synthesize those verbatim critiques into durable aesthetic rules inside the preserved `<!-- AGENT_SYNTHESIZED_TASTE_BEGIN --> ... <!-- AGENT_SYNTHESIZED_TASTE_END -->` block of `~/.agentfiguregallery/LIVING_STYLE_GUIDE.md` (and update `~/.agentfiguregallery/taste_tokens.json` if needed), then mark them synthesized:
+   ```bash
+   agentfiguregallery notes --mark-synthesized
+   ```
+   *(The `AGENT_SYNTHESIZED_TASTE` block and `taste_tokens.json` are preserved across `notes --mark-synthesized` and future evolutions.)*
    Or refresh and inspect via:
    ```bash
    agentfiguregallery evolve

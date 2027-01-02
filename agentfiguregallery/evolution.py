@@ -23,7 +23,7 @@ import shutil
 import threading
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -89,23 +89,95 @@ def _profile_lock(root: Path | None = None) -> Iterator[None]:
 
 POSITIVE_REASON_TAGS: dict[str, str] = {
     "clean_palette": "Prefer low-saturation, publication-grade color palettes with clear semantic roles.",
+    "semantic_contrast": "Use restrained color contrast that separates key groups without visual glare.",
     "high_density": "Prefer high information density with rich real data rather than sparse filler panels.",
     "clear_hierarchy": "Maintain a strong visual anchor panel and subordinate supporting panels.",
     "zoom_detail": "Include overview-to-zoom insets with crisp leader lines where fine structure matters.",
     "direct_labels": "Use clean direct labels instead of bulky boxed legends that crowd the plot.",
+    "clean_typography": "Maintain clear typographic hierarchy with pure black text (#111111) and crisp axis labels.",
     "compact_layout": "Use balanced multi-panel spacing with aligned panel letters and tight margins.",
+    "crisp_dot_edges": "Preserve subtle dark outlines on scatter markers for crisp visual definition.",
+    "diverse_grammars": "Combine complementary non-repeating chart grammars across panels.",
 }
 
 NEGATIVE_REASON_TAGS: dict[str, str] = {
     "harsh_colors": "Avoid harsh default/rainbow color schemes and clashing high-saturation fills.",
+    "muddy_palette": "Avoid muddy, washed-out gray/brown color mixes that blur group distinctions.",
     "too_sparse": "Avoid sparse panels with excessive empty whitespace or oversized bars for few numbers.",
     "cluttered": "Avoid overcrowded overlays, redundant callouts, or tangled visual elements.",
     "label_overlap": "Never allow text labels, tick labels, or legends to collide with points, lines, or borders.",
+    "legend_occlusion": "Never place boxed legends or annotations on top of plotted data points or curves.",
     "heavy_grid": "Avoid heavy background gridlines, dark bar outlines, and boxed legend frames.",
     "monotone_style": "Avoid repeating the same chart type across consecutive panels or rows.",
+    "avoid_chart_type": "Avoid this chart type or visual encoding in future figures unless explicitly requested.",
 }
 
 ALL_REASON_TAGS: dict[str, str] = {**POSITIVE_REASON_TAGS, **NEGATIVE_REASON_TAGS}
+
+TAG_CATEGORIES: list[dict[str, Any]] = [
+    {
+        "id": "color",
+        "label": "Color",
+        "label_zh": "配色",
+        "positive": [
+            {"id": "clean_palette", "label": "Muted palette", "label_zh": "低饱和高级感"},
+            {"id": "semantic_contrast", "label": "Clear contrast", "label_zh": "语义对比清晰"},
+        ],
+        "negative": [
+            {"id": "harsh_colors", "label": "Harsh / neon", "label_zh": "配色刺眼过饱和"},
+            {"id": "muddy_palette", "label": "Muddy / dull", "label_zh": "色调发灰发脏"},
+        ],
+    },
+    {
+        "id": "layout",
+        "label": "Layout",
+        "label_zh": "布局",
+        "positive": [
+            {"id": "zoom_detail", "label": "Zoom insets", "label_zh": "放大嵌套精致"},
+            {"id": "clear_hierarchy", "label": "Clear hierarchy", "label_zh": "主次结构分明"},
+            {"id": "compact_layout", "label": "Balanced breathing", "label_zh": "多面板呼吸感"},
+            {"id": "high_density", "label": "Info-rich", "label_zh": "信息密度高"},
+        ],
+        "negative": [
+            {"id": "cluttered", "label": "Cluttered", "label_zh": "拥挤杂乱"},
+            {"id": "too_sparse", "label": "Too sparse", "label_zh": "留白过多太稀疏"},
+        ],
+    },
+    {
+        "id": "typography",
+        "label": "Typography",
+        "label_zh": "标注",
+        "positive": [
+            {"id": "direct_labels", "label": "Direct labels", "label_zh": "直接标注干净"},
+            {"id": "clean_typography", "label": "Crisp hierarchy", "label_zh": "字号层级清楚"},
+        ],
+        "negative": [
+            {"id": "label_overlap", "label": "Label overlap", "label_zh": "压字重叠"},
+            {"id": "legend_occlusion", "label": "Legend blocks data", "label_zh": "图例遮挡数据"},
+        ],
+    },
+    {
+        "id": "style",
+        "label": "Style & Grammar",
+        "label_zh": "图种与质感",
+        "positive": [
+            {"id": "crisp_dot_edges", "label": "Crisp dot edges", "label_zh": "圆点描边质感"},
+            {"id": "diverse_grammars", "label": "Diverse charts", "label_zh": "图种丰富不重复"},
+        ],
+        "negative": [
+            {"id": "heavy_grid", "label": "Heavy grid/box", "label_zh": "重网格重边框"},
+            {"id": "monotone_style", "label": "Repetitive panels", "label_zh": "图种重复单调"},
+            {"id": "avoid_chart_type", "label": "Avoid chart type", "label_zh": "不喜欢此类图型"},
+        ],
+    },
+]
+
+TAG_TO_AXIS: dict[str, str] = {
+    item["id"]: cat["id"]
+    for cat in TAG_CATEGORIES
+    for polarity in ("positive", "negative")
+    for item in cat[polarity]
+}
 
 
 def utc_now() -> str:
@@ -137,12 +209,38 @@ def taste_tokens_file(root: Path | None = None) -> Path:
     return profile_dir(root) / "taste_tokens.json"
 
 
+def taste_notes_file(root: Path | None = None) -> Path:
+    return profile_dir(root) / "taste_notes.jsonl"
+
+
 def visual_cache_file(root: Path | None = None) -> Path:
     return profile_dir(root) / "visual_features_cache.json"
 
 
 def approved_gallery_dir(root: Path | None = None) -> Path:
     return profile_dir(root) / "approved_gallery"
+
+
+def allowed_pack_preview_dirs(root: Path) -> list[Path]:
+    """Return validated preview directories for installed/symlinked asset packs under assets/packs/."""
+    dirs: list[Path] = []
+    packs_dir = root / "assets" / "packs"
+    if not packs_dir.is_dir():
+        return dirs
+    forbidden = {Path("/").resolve(), Path.home().resolve()}
+    for child in packs_dir.iterdir():
+        try:
+            if not child.is_dir():
+                continue
+            resolved = child.resolve()
+            if resolved in forbidden:
+                continue
+            previews = resolved / "previews"
+            if previews.is_dir():
+                dirs.append(previews.resolve())
+        except OSError:
+            continue
+    return dirs
 
 
 def _is_under(path: Path, parent: Path) -> bool:
@@ -222,8 +320,54 @@ def initial_taste_profile() -> dict[str, Any]:
             "rejected_sum": {"white_ratio": 0.0, "mean_saturation": 0.0, "ink_density": 0.0, "dark_ratio": 0.0},
         },
         "anti_patterns": [],
+        "positive_anchors": [],
+        "banned_charts": [],
+        "token_overrides": {},
+        "daily_curation": {
+            "daily_goal": 10,
+            "days": {},
+            "total_notes": 0,
+        },
         "approved_anchors": [],
         "recent_events": [],
+    }
+
+
+def _today_key() -> str:
+    return datetime.now().strftime("%Y-%m-%d")
+
+
+def _touch_daily_curation(profile: dict[str, Any], *, has_note: bool = False) -> dict[str, Any]:
+    dc = profile.setdefault("daily_curation", {"daily_goal": 10, "days": {}, "total_notes": 0})
+    days = dc.setdefault("days", {})
+    today = _today_key()
+    days[today] = int(days.get(today, 0)) + 1
+    if has_note:
+        dc["total_notes"] = int(dc.get("total_notes", 0)) + 1
+    return daily_curation_summary(profile)
+
+
+def daily_curation_summary(profile: dict[str, Any]) -> dict[str, Any]:
+    dc = profile.get("daily_curation") or {}
+    days = dc.get("days") or {}
+    today_dt = date.today()
+    today_key = today_dt.isoformat()
+    today_count = int(days.get(today_key, 0))
+    goal = max(1, int(dc.get("daily_goal", 10)))
+
+    streak = 0
+    cursor = today_dt if today_count > 0 else (today_dt - timedelta(days=1))
+    while int(days.get(cursor.isoformat(), 0)) > 0:
+        streak += 1
+        cursor = cursor - timedelta(days=1)
+
+    return {
+        "today": today_key,
+        "today_count": today_count,
+        "daily_goal": goal,
+        "streak_days": streak,
+        "total_days": sum(1 for v in days.values() if int(v) > 0),
+        "total_notes": int(dc.get("total_notes", 0)),
     }
 
 
@@ -278,7 +422,8 @@ def extract_visual_signature(root: Path, candidate: dict[str, Any], cache: dict[
     if not path.is_absolute():
         path = root / path
     path = path.resolve()
-    if not (_is_under(path, root) or _is_under(path, profile_dir(root))):
+    allowed_roots = [root, profile_dir(root), *allowed_pack_preview_dirs(root)]
+    if not any(_is_under(path, base) for base in allowed_roots):
         return None
     if not path.exists() or not path.is_file():
         return None
@@ -566,6 +711,8 @@ def record_preference_signal(
         if note.strip() and action in {"reject", "global_reject"}:
             _upsert_anti_pattern(profile, note.strip(), plot_type=plot_type or "all", source="note")
 
+        _touch_daily_curation(profile, has_note=False)
+
         events = profile.setdefault("recent_events", [])
         events.append(
             {
@@ -763,19 +910,165 @@ def record_figure_feedback(
         }
 
 
-def render_living_style_guide(profile: dict[str, Any]) -> str:
+def load_taste_notes(root: Path, *, limit: int = 20, pending_only: bool = False) -> list[dict[str, Any]]:
+    """Read raw daily taste curation notes (like/reject + categories + voice/text critique)."""
+    if limit < 0:
+        return []
+    path = taste_notes_file(root)
+    if not path.exists():
+        return []
+    records: list[dict[str, Any]] = []
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if pending_only and rec.get("synthesized"):
+                continue
+            records.append(rec)
+    except OSError:
+        return []
+    return records[-limit:][::-1] if limit > 0 else records[::-1]
+
+
+_SYNTH_BEGIN = "<!-- AGENT_SYNTHESIZED_TASTE_BEGIN -->"
+_SYNTH_END = "<!-- AGENT_SYNTHESIZED_TASTE_END -->"
+
+
+def _extract_agent_synthesized_block(guide_path: Path) -> str:
+    """Preserve any custom rules section written by the user's coding agent inside LIVING_STYLE_GUIDE.md."""
+    if not guide_path.exists():
+        return ""
+    try:
+        text = guide_path.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    s = text.find(_SYNTH_BEGIN)
+    if s == -1:
+        return ""
+    e = text.find(_SYNTH_END, s + len(_SYNTH_BEGIN))
+    if e == -1:
+        return ""
+    return text[s : e + len(_SYNTH_END)].strip()
+
+
+def mark_taste_notes_synthesized(root: Path) -> int:
+    """Mark all pending raw taste notes as synthesized without erasing agent-authored style rules or taste_tokens.json."""
+    with _profile_lock(root):
+        path = taste_notes_file(root)
+        if not path.exists():
+            return 0
+        updated_lines: list[str] = []
+        marked = 0
+        stamp = utc_now()
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not rec.get("synthesized"):
+                rec["synthesized"] = True
+                rec["synthesized_at"] = stamp
+                marked += 1
+            updated_lines.append(json.dumps(rec, ensure_ascii=False))
+        _atomic_write_text(path, "\n".join(updated_lines) + ("\n" if updated_lines else ""))
+        profile = load_taste_profile(root)
+        profile["recent_notes"] = []
+        save_taste_profile(root, profile)
+        # Re-render LIVING_STYLE_GUIDE.md while preserving agent-synthesized rules, and NEVER overwrite taste_tokens.json
+        guide_path = living_style_guide_file(root)
+        preserved = _extract_agent_synthesized_block(guide_path)
+        _atomic_write_text(guide_path, render_living_style_guide(profile, preserved_agent_block=preserved))
+        return marked
+
+
+def record_taste_note(
+    root: Path,
+    *,
+    verdict: str,
+    candidate: dict[str, Any] | None = None,
+    tags: list[str] | None = None,
+    critique: str = "",
+    plot_type: str = "",
+    increment_daily: bool = True,
+) -> dict[str, Any]:
+    """Save raw human curation feedback (verdict + categories + voice/text critique) for coding agents to synthesize."""
+    clean_tags = [str(t).strip().lower() for t in (tags or []) if str(t).strip() and str(t).strip().lower() in ALL_REASON_TAGS]
+    clean_critique = " ".join(str(critique or "").split()).strip()
+    resolved_plot_type = plot_type or str((candidate or {}).get("plot_type") or (candidate or {}).get("primary_plot_type") or "all")
+    has_substantive_note = bool(clean_critique or clean_tags)
+
+    record = {
+        "note_id": f"NOTE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:5]}",
+        "timestamp": utc_now(),
+        "date": _today_key(),
+        "verdict": verdict,
+        "candidate_id": (candidate or {}).get("candidate_id") or (candidate or {}).get("stable_candidate_id") or "",
+        "source_repo": (candidate or {}).get("source_repo") or "",
+        "plot_type": resolved_plot_type,
+        "tags": clean_tags,
+        "critique": clean_critique,
+        "synthesized": not has_substantive_note,
+        "recorded_in_log": has_substantive_note,
+    }
+
+    with _profile_lock(root):
+        profile = load_taste_profile(root)
+        if increment_daily:
+            _touch_daily_curation(profile, has_note=has_substantive_note)
+        elif has_substantive_note:
+            dc = profile.setdefault("daily_curation", {"daily_goal": 10, "days": {}, "total_notes": 0})
+            dc["total_notes"] = int(dc.get("total_notes", 0)) + 1
+
+        if clean_critique:
+            recent = profile.setdefault("recent_notes", [])
+            recent.append(
+                {
+                    "date": record["date"],
+                    "verdict": verdict,
+                    "candidate_id": record["candidate_id"],
+                    "plot_type": resolved_plot_type,
+                    "tags": clean_tags,
+                    "critique": clean_critique[:300],
+                }
+            )
+            profile["recent_notes"] = recent[-20:]
+
+        # Only append substantive notes (tags or spoken/typed critique) so empty clicks never inflate pending count
+        if has_substantive_note:
+            npath = taste_notes_file(root)
+            npath.parent.mkdir(parents=True, exist_ok=True)
+            with npath.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+        save_taste_profile(root, profile)
+        write_living_style_guide(root, profile)
+
+    return record
+
+
+def render_living_style_guide(profile: dict[str, Any], *, preserved_agent_block: str = "") -> str:
     """Distill the evolving taste profile into a crisp Markdown guide for coding agents."""
     gen = int(profile.get("generation", 1))
     stats = profile.get("stats", {})
+    dc = daily_curation_summary(profile)
     lines: list[str] = [
         f"# Personal Living Style Guide (Iteration {gen})",
         "",
-        "> Auto-distilled by **AgentFigureGallery** from your personal visual preferences and figure verdicts.",
+        "> Auto-distilled by **AgentFigureGallery** from your daily visual taste curation, voice/text critiques, and figure verdicts.",
         "> Coding agents MUST read this file alongside `reference_bundle.json` before writing plotting code.",
         "",
         "## Evolution Snapshot",
         "",
         f"- **Iteration**: `Iteration {gen}`",
+        f"- **Daily Taste Curation**: {dc['today_count']}/{dc['daily_goal']} today | {dc['streak_days']}-day streak | {dc['total_notes']} taste notes",
         f"- **Preference Signals**: {stats.get('total_likes', 0)} likes / {stats.get('total_selects', 0)} selects / {stats.get('total_rejects', 0)} rejects",
         f"- **Approved Personal Gold Figures**: {stats.get('approved_figures', 0)}",
         f"- **Enforced Anti-Patterns**: {len(profile.get('anti_patterns', []))}",
@@ -842,6 +1135,26 @@ def render_living_style_guide(profile: dict[str, Any]) -> str:
             code_part = f" | code: `{entry['code_path']}`" if entry.get("code_path") else ""
             lines.append(f"- **`{entry['anchor_id']}`** (`{entry['plot_type']}`): `{entry['figure_path']}`{code_part}{note}")
 
+    recent_notes = profile.get("recent_notes") or []
+    if recent_notes:
+        lines.append("")
+        lines.append("## Recent Unsummarized Taste Notes (For Your Coding Agent to Synthesize)")
+        lines.append("")
+        lines.append("> Coding agents should synthesize these verbatim voice/text critiques into durable style rules and run `agentfiguregallery notes --mark-synthesized`.")
+        lines.append("")
+        for entry in recent_notes[-12:][::-1]:
+            tag_str = f" [{', '.join(entry.get('tags') or [])}]" if entry.get("tags") else ""
+            lines.append(f"- `{entry.get('date', '')}` ({entry.get('verdict', '')} · `{entry.get('candidate_id') or entry.get('plot_type', '')}`){tag_str}: “{entry.get('critique', '')}”")
+
+    banned_charts = profile.get("banned_charts") or []
+    if banned_charts:
+        lines.append("")
+        lines.append(f"## Permanently Banned Chart Types: `{', '.join(banned_charts)}`")
+
+    if preserved_agent_block:
+        lines.append("")
+        lines.append(preserved_agent_block)
+
     lines.append("")
     return "\n".join(lines)
 
@@ -850,6 +1163,8 @@ def build_taste_tokens(profile: dict[str, Any]) -> dict[str, Any]:
     """Compile the user's evolving taste profile into machine-readable plotting tokens."""
     pos_tags = profile.get("positive_tag_counts") or {}
     neg_tags = profile.get("negative_tag_counts") or {}
+    overrides = profile.get("token_overrides") or {}
+    banned_charts = list(profile.get("banned_charts") or [])
     anti_list = sorted(
         profile.get("anti_patterns") or [],
         key=lambda item: (-int(item.get("count", 1)), item.get("rule", "")),
@@ -862,19 +1177,36 @@ def build_taste_tokens(profile: dict[str, Any]) -> dict[str, Any]:
     target_sat_max = 0.35
     if liked_c and liked_c.get("mean_saturation") is not None:
         target_sat_max = round(min(0.45, max(0.22, float(liked_c["mean_saturation"]) + 0.16)), 3)
+    if isinstance(overrides.get("max_mean_saturation"), (int, float)):
+        target_sat_max = float(overrides["max_mean_saturation"])
 
     strict_diversity = (
-        int(neg_tags.get("monotone_style", 0)) > 0
+        bool(overrides.get("strict_panel_diversity"))
+        or int(neg_tags.get("monotone_style", 0)) > 0
+        or int(pos_tags.get("diverse_grammars", 0)) > 0
         or "repeat" in anti_blob
         or "homogen" in anti_blob
     )
-    prefer_dot_edges = (
-        "no dot edge" not in anti_blob
-        and "remove dot edge" not in anti_blob
-    )
-    prefer_zoom = (
-        int(pos_tags.get("zoom_detail", 0)) > 0
-        or int(profile.get("generation", 1)) >= 2
+    if isinstance(overrides.get("tactile_dot_edges"), bool):
+        prefer_dot_edges = overrides["tactile_dot_edges"]
+    else:
+        prefer_dot_edges = (
+            "no dot edge" not in anti_blob
+            and "remove dot edge" not in anti_blob
+        )
+    if isinstance(overrides.get("prefer_zoom_inset"), bool):
+        prefer_zoom = overrides["prefer_zoom_inset"]
+    else:
+        prefer_zoom = (
+            int(pos_tags.get("zoom_detail", 0)) > 0
+            or int(profile.get("generation", 1)) >= 2
+        )
+
+    warm_preset = overrides.get("palette_preset") == "warm"
+    categorical = (
+        ["#C46A46", "#8B95A3", "#7F9B82", "#C9A15C", "#7C6F8C", "#B87A88"]
+        if warm_preset
+        else ["#7AA6CC", "#3965BB", "#8C78C4", "#63A996", "#E8B968", "#DF8EA0"]
     )
 
     return {
@@ -882,10 +1214,10 @@ def build_taste_tokens(profile: dict[str, Any]) -> dict[str, Any]:
         "iteration": int(profile.get("generation", 1)),
         "updated_at": profile.get("updated_at") or utc_now(),
         "palette": {
-            "categorical": ["#7AA6CC", "#3965BB", "#8C78C4", "#63A996", "#E8B968", "#DF8EA0"],
+            "categorical": categorical,
             "methods": {
-                "primary": "#3965BB",
-                "primary_text": "#1D356B",
+                "primary": "#B85D3B" if warm_preset else "#3965BB",
+                "primary_text": "#6E3119" if warm_preset else "#1D356B",
                 "secondary": "#E9A0AA",
                 "secondary_text": "#B34B5A",
                 "tertiary": "#5AA69A",
@@ -909,9 +1241,9 @@ def build_taste_tokens(profile: dict[str, Any]) -> dict[str, Any]:
         "lines": {
             "axis_lw": 0.52,
             "data_lw": 1.3,
-            "show_grid": False,
-            "legend_frame": False,
-            "top_right_spines": False,
+            "show_grid": bool(overrides.get("show_grid", False)),
+            "legend_frame": bool(overrides.get("legend_frame", False)),
+            "top_right_spines": bool(overrides.get("top_right_spines", False)),
         },
         "markers": {
             "tactile_dot_edges": prefer_dot_edges,
@@ -926,14 +1258,34 @@ def build_taste_tokens(profile: dict[str, Any]) -> dict[str, Any]:
             "target_ink_density_range": [0.32, 0.82],
             "max_mean_saturation": target_sat_max,
         },
+        "banned_charts": banned_charts,
         "enforced_anti_patterns": anti_rules,
     }
 
 
 def write_taste_tokens(root: Path, profile: dict[str, Any]) -> Path:
+    """Persist taste_tokens.json while preserving any durable customizations written by coding agents."""
     with _profile_lock(root):
         path = taste_tokens_file(root)
-        _write_json(path, build_taste_tokens(profile))
+        fresh = build_taste_tokens(profile)
+        if path.exists():
+            try:
+                existing_raw = json.loads(path.read_text(encoding="utf-8"))
+                merged = _sanitize_taste_tokens(existing_raw, fresh)
+                # Refresh dynamic profile-driven fields while preserving agent-customized palette/typography/lines/markers/banned_charts
+                merged["iteration"] = fresh["iteration"]
+                merged["updated_at"] = fresh["updated_at"]
+                merged["enforced_anti_patterns"] = fresh["enforced_anti_patterns"]
+                union_banned = list(merged.get("banned_charts") or [])
+                for bk in fresh.get("banned_charts") or []:
+                    if bk not in union_banned:
+                        union_banned.append(bk)
+                merged["banned_charts"] = union_banned
+                _write_json(path, merged)
+                return path
+            except (OSError, json.JSONDecodeError, ValueError):
+                pass
+        _write_json(path, fresh)
         return path
 
 
@@ -1020,6 +1372,8 @@ def _sanitize_taste_tokens(raw: Any, defaults: dict[str, Any]) -> dict[str, Any]
         ):
             out["layout"]["target_ink_density_range"] = [float(dr[0]), float(dr[1])]
 
+    if isinstance(raw.get("banned_charts"), list):
+        out["banned_charts"] = [str(x).strip().lower() for x in raw["banned_charts"] if isinstance(x, str) and x.strip()]
     if isinstance(raw.get("enforced_anti_patterns"), list):
         out["enforced_anti_patterns"] = [str(x) for x in raw["enforced_anti_patterns"] if isinstance(x, str) and x.strip()]
     return out
@@ -1042,7 +1396,8 @@ def load_taste_tokens(root: Path | None = None) -> dict[str, Any]:
 def write_living_style_guide(root: Path, profile: dict[str, Any]) -> Path:
     with _profile_lock(root):
         path = living_style_guide_file(root)
-        _atomic_write_text(path, render_living_style_guide(profile))
+        preserved = _extract_agent_synthesized_block(path)
+        _atomic_write_text(path, render_living_style_guide(profile, preserved_agent_block=preserved))
         write_taste_tokens(root, profile)
         return path
 
@@ -1093,6 +1448,11 @@ def evolve_profile(root: Path, *, bump_generation: bool = False) -> dict[str, An
                 "positive": POSITIVE_REASON_TAGS,
                 "negative": NEGATIVE_REASON_TAGS,
             },
+            "tag_categories": TAG_CATEGORIES,
+            "daily_curation": daily_curation_summary(profile),
+            "recent_notes": load_taste_notes(root, limit=15),
+            "pending_notes_count": len(load_taste_notes(root, limit=0, pending_only=True)),
+            "banned_charts": list(profile.get("banned_charts") or []),
             "taste_tokens": tokens,
             "living_style_guide_markdown": guide_md,
         }

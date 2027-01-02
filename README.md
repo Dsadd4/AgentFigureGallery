@@ -82,6 +82,7 @@ curl -fsSL https://raw.githubusercontent.com/Dsadd4/AgentFigureGallery/main/scri
 | Goal | Command or Link |
 | --- | --- |
 | First successful local run (3 min) | `~/AgentFigureGallery/.venv/bin/agentfiguregallery first-run --open` |
+| Daily Taste Curation (categories + voice critiques) | `agentfiguregallery gallery --daily --serve` |
 | Auto-install for all detected agents | `agentfiguregallery install-skill --target all` |
 | Install via Awesome Skills | `npx add-skill Dsadd4/AgentFigureGallery` |
 | Inspect your Living Style Guide | `agentfiguregallery evolve` |
