@@ -69,3 +69,6 @@ agentfiguregallery = "agentfiguregallery.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["agentfiguregallery*"]
+
+[tool.setuptools.package-data]
+agentfiguregallery = ["interactive_assets/*"]
